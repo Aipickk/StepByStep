@@ -1,6 +1,6 @@
 # Step by Step
 
-**For World of Warcraft: Forever.** Step by Step counts your character's steps across Azeroth, with a daily goal, a 14-day history and badges for real-world distances. Useless, so absolutely essential.
+**For World of Warcraft: Forever.** Step by Step counts your character's steps across Azeroth, with a daily goal, a 14-day history, badges for real-world distances, a ranking and your steps in your tooltip. Useless, so absolutely essential.
 
 ## Features
 
@@ -9,12 +9,24 @@
 - **Today tab**: steps, distance and time on foot, walking and running, ghost runs, jumps, and the distance swum, ridden, flown on flight paths or covered in vehicles and flying forms. Plus this session's numbers.
 - **History tab**: a chart of your last 14 days with the goal line, your best day, the 7-day average, the days with the goal reached, your character's totals, all your characters together, and the zones where you walked the most.
 - **Badges tab**: 26 badges, from First Steps to Around the Equator, through the 5K, the half marathon, the marathon, crossing the English Channel by swimming, ghost runs, jumps and streaks. Each one shows your progress.
+- **Steps in the tooltip**: hover a player who has the addon to see their total steps and today's steps, as with Curator. Your own tooltip shows yours.
+- **Ranking tab**: your place among every player the addon knows (World) or among your Battle.net friends who use it, by all-time steps or today's steps.
 - Metric (meters, kilometers) or imperial (yards, miles) units.
 - English and French.
 
 ## How steps are counted
 
 The game has no step data. Step by Step reads your character's speed four times a second and adds up the distance. The step length depends on your race and sex: it was measured on in-game videos, by counting the steps per second at the normal walking and running speeds (for example, a male orc makes about 1.9 steps per second when walking and 3 when running, so a walking step of about 1.2 m and a running step of about 2.1 m). Races not measured yet use the average of the measured ones. Speed bonuses (Tauren racial, Aspect of the Cheetah, Sprint, run speed enchants…) are taken into account on their own: the game plays the walking and running animations faster when you move faster, and the addon reads your real speed, so the steps go up with the bonus. Only movement on foot makes steps (walking, running, and running back as a ghost); swimming, mounts, flight paths, vehicles and flying forms are counted as distance. Movement in the air (jumps, falls) and teleports are left out. Steps are counted per character, and the history keeps 60 days.
+
+## Ranking and tooltip
+
+Addons can't reach the Internet, so there is no website behind the ranking: the addons talk to each other inside the game, through hidden addon messages.
+
+- **Tooltip**: when you hover a player, the addon asks their addon for their numbers by an invisible whisper, and adds a line to the tooltip as soon as the answer comes in. Only players on your realm or connected realms, or in your group, can be asked, and the answer is kept so the line shows straight away next time.
+- **World**: every player the addon has heard of: players met through tooltips, your group, your guild, a hidden channel shared by the addon users of your realm, your Battle.net friends, and the leaders all these addons pass on to each other. That way the best walkers move from realm to realm through friends and groups. It is the closest thing to a world ranking an addon can do, but it only knows the players its network has reached.
+- **Battle.net friends**: your friends who use the addon, whatever their realm. Only BattleTags are shown, never real names.
+- Numbers nobody can reach (more steps than a whole day of running allows) are thrown away. A player who hasn't been heard of for 30 days leaves the ranking.
+- Don't want to share? Turn off "Share my steps with other players" in the settings, or type `/steps share`. You can also hide the tooltip line.
 
 ## Commands
 
@@ -26,18 +38,20 @@ The game has no step data. Step by Step reads your character's speed four times 
 - `/steps miles`: switch between meters and kilometers, and yards and miles
 - `/steps reset`: move the window and the counter back to their default places
 - `/steps minimap`: show or hide the minimap button
+- `/steps ranking`: open the ranking
+- `/steps share`: share your steps with other players or not
 - `/steps help`: list the commands
 
 ## Minimap button and settings
 
 - A button sits around the minimap: left click opens or closes the window, right click opens the settings, and you can drag it around the minimap.
-- Step by Step has its own page in the game menu: Options > AddOns > Step by Step, with the pocket counter, the banner, the chat line, the sound, the units and the daily goal.
+- Step by Step has its own page in the game menu: Options > AddOns > Step by Step, with the pocket counter, the banner, the chat line, the sound, the units, sharing, the tooltip line and the daily goal.
 
 ---
 
 # Pas à pas
 
-**Pour World of Warcraft: Forever.** Pas à pas compte les pas de ton personnage dans tout Azeroth, avec un objectif du jour, un historique de 14 jours et des badges pour des distances du monde réel. Inutile, donc indispensable.
+**Pour World of Warcraft: Forever.** Pas à pas compte les pas de ton personnage dans tout Azeroth, avec un objectif du jour, un historique de 14 jours, des badges pour des distances du monde réel, un classement et tes pas dans ton infobulle. Inutile, donc indispensable.
 
 ## Fonctions
 
@@ -46,12 +60,24 @@ The game has no step data. Step by Step reads your character's speed four times 
 - **Onglet Aujourd'hui** : pas, distance et temps à pied, marche et course, courses en fantôme, sauts, et la distance à la nage, sur une monture, en trajet aérien ou en véhicule et forme de vol. Plus les chiffres de la session.
 - **Onglet Historique** : un graphique de tes 14 derniers jours avec la ligne de l'objectif, ton meilleur jour, la moyenne sur 7 jours, les jours où l'objectif est atteint, les totaux de ton personnage, tous tes personnages ensemble, et les zones où tu as le plus marché.
 - **Onglet Badges** : 26 badges, des Premiers pas au Tour de l'équateur, en passant par le 5 km, le semi-marathon, le marathon, la traversée de la Manche à la nage, les courses en fantôme, les sauts et les séries. Chacun montre ta progression.
+- **Pas dans l'infobulle** : survole un joueur qui a l'addon pour voir son total de pas et ses pas du jour, comme avec Curator. Ta propre infobulle montre les tiens.
+- **Onglet Classement** : ta place parmi tous les joueurs que l'addon connaît (Monde) ou parmi tes amis Battle.net qui l'utilisent, en pas depuis le début ou en pas du jour.
 - Unités métriques (mètres, kilomètres) ou impériales (yards, miles).
 - Français et anglais.
 
 ## Comment les pas sont comptés
 
 Le jeu ne connaît pas les pas. Pas à pas lit la vitesse de ton personnage quatre fois par seconde et additionne la distance. La longueur du pas dépend de ta race et de ton sexe : elle a été mesurée sur des vidéos en jeu, en comptant les pas par seconde aux vitesses normales de marche et de course (par exemple, un orc fait environ 1,9 pas par seconde en marchant et 3 en courant, soit un pas de marche d'environ 1,2 m et un pas de course d'environ 2,1 m). Les races pas encore mesurées utilisent la moyenne des races mesurées. Les bonus de vitesse (racial des Taurens, Aspect du guépard, Sprint, enchantements de vitesse…) sont pris en compte tout seuls : le jeu accélère les animations de marche et de course quand tu vas plus vite, et l'addon lit ta vraie vitesse, donc le nombre de pas augmente avec le bonus. Seuls les déplacements à pied font des pas (marche, course et retour en fantôme) ; la nage, les montures, les trajets aériens, les véhicules et les formes de vol comptent comme distance. Les mouvements en l'air (sauts, chutes) et les téléportations ne comptent pas. Les pas sont comptés par personnage, et l'historique garde 60 jours.
+
+## Classement et infobulle
+
+Un addon n'a pas accès à Internet, donc il n'y a pas de site derrière le classement : les addons se parlent entre eux dans le jeu, par des messages d'addon invisibles.
+
+- **Infobulle** : quand tu survoles un joueur, l'addon demande ses chiffres à son addon par un chuchotement invisible, et ajoute une ligne à l'infobulle dès que la réponse arrive. Seuls les joueurs de ton royaume ou des royaumes connectés, ou de ton groupe, peuvent être interrogés, et la réponse est gardée pour que la ligne s'affiche tout de suite la fois suivante.
+- **Monde** : tous les joueurs dont l'addon a eu des nouvelles : les joueurs croisés via l'infobulle, ton groupe, ta guilde, un canal caché partagé par les utilisateurs de l'addon de ton royaume, tes amis Battle.net, et les meilleurs que tous ces addons se font suivre. Comme ça, les meilleurs marcheurs passent de royaume en royaume grâce aux amis et aux groupes. C'est ce qui se rapproche le plus d'un classement mondial pour un addon, mais il ne connaît que les joueurs que son réseau a atteints.
+- **Amis Battle.net** : tes amis qui utilisent l'addon, quel que soit leur royaume. Seuls les BattleTags s'affichent, jamais les vrais noms.
+- Les chiffres impossibles (plus de pas qu'une journée entière de course n'en permet) sont jetés. Un joueur sans nouvelles depuis 30 jours quitte le classement.
+- Tu ne veux pas partager ? Décoche « Partager mes pas avec les autres joueurs » dans les réglages, ou tape `/pas partage`. Tu peux aussi cacher la ligne de l'infobulle.
 
 ## Commandes
 
@@ -63,9 +89,11 @@ Le jeu ne connaît pas les pas. Pas à pas lit la vitesse de ton personnage quat
 - `/pas miles` : passer des mètres et kilomètres aux yards et miles, et inversement
 - `/pas reset` : remettre la fenêtre et le compteur à leur place de départ
 - `/pas minicarte` : afficher ou cacher le bouton de la minicarte
+- `/pas classement` : ouvrir le classement
+- `/pas partage` : partager tes pas avec les autres joueurs ou non
 - `/pas aide` : liste des commandes
 
 ## Bouton de la minicarte et réglages
 
 - Un bouton se trouve autour de la minicarte : clic gauche pour ouvrir ou fermer la fenêtre, clic droit pour les réglages, et tu peux le faire glisser autour de la minicarte.
-- Pas à pas a sa propre page dans le menu du jeu : Options > AddOns > Pas à pas, avec le compteur de poche, la bannière, la ligne dans la discussion, le son, les unités et l'objectif du jour.
+- Pas à pas a sa propre page dans le menu du jeu : Options > AddOns > Pas à pas, avec le compteur de poche, la bannière, la ligne dans la discussion, le son, les unités, le partage, la ligne de l'infobulle et l'objectif du jour.

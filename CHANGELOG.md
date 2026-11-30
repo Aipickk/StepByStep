@@ -7,7 +7,9 @@
 - Step length by race and sex, measured on in-game videos (walking and running).
 - Pocket counter with today's steps and the daily goal, movable and lockable.
 - Daily goal with a banner, a chat line, a sound and a streak of days in a row.
-- Window with three tabs: Today, History (14-day chart, records, all characters, top zones) and 26 Badges.
+- Window with four tabs: Today, History (14-day chart, records, all characters, top zones), 26 Badges and Ranking.
+- Steps in the tooltip: hover a player who has the addon to see their total and today's steps.
+- Ranking: World (every player the addon knows, passed on from realm to realm) and Battle.net friends, by all-time or today's steps. Sharing can be turned off.
 - Metric or imperial units, minimap button and settings page (Options > AddOns).
 - English and French.
 
@@ -22,6 +24,8 @@
 - Longueur du pas selon la race et le sexe, mesurée sur des vidéos en jeu (marche et course).
 - Compteur de poche avec les pas du jour et l'objectif, déplaçable et verrouillable.
 - Objectif du jour avec une bannière, une ligne dans la discussion, un son et une série de jours de suite.
-- Fenêtre à trois onglets : Aujourd'hui, Historique (graphique de 14 jours, records, tous les personnages, zones préférées) et 26 Badges.
+- Fenêtre à quatre onglets : Aujourd'hui, Historique (graphique de 14 jours, records, tous les personnages, zones préférées), 26 Badges et Classement.
+- Pas dans l'infobulle : survole un joueur qui a l'addon pour voir son total et ses pas du jour.
+- Classement : Monde (tous les joueurs que l'addon connaît, transmis de royaume en royaume) et Amis Battle.net, en pas depuis le début ou du jour. Le partage peut être coupé.
 - Unités métriques ou impériales, bouton de la minicarte et page de réglages (Options > AddOns).
 - Français et anglais.

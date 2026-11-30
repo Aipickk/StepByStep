@@ -22,6 +22,8 @@ ns.OPTIONS = {
         { "OPT_CHAT", function() return ns.db.chat end, function(v) ns.db.chat = v end },
         { "OPT_SOUND", function() return ns.db.sound end, function(v) ns.db.sound = v end },
         { "OPT_MILES", function() return ns.db.miles end, function(v) ns.db.miles = v; ns.Refresh() end },
+        { "OPT_SHARE", function() return ns.db.share ~= false end, function(v) ns.SetSharing(v); ns.Refresh() end },
+        { "OPT_TOOLTIP", function() return ns.db.tooltip ~= false end, function(v) ns.db.tooltip = v end },
     },
     steppers = {
         { "OPT_GOAL", function() return string.format(L["STEPS_N"], ns.Steps(ns.db.goal)) end,
@@ -242,11 +244,12 @@ local function BuildShell()
     end)
 
     ui.tabs = {}
-    local order = { "today", "history", "badges" }
-    local labels = { today = L["TAB_TODAY"], history = L["TAB_HISTORY"], badges = L["TAB_BADGES"] }
-    local tabWidth = (INNER - 12) / 3
+    local order = { "today", "history", "badges", "rank" }
+    local labels = { today = L["TAB_TODAY"], history = L["TAB_HISTORY"], badges = L["TAB_BADGES"], rank = L["TAB_RANK"] }
+    local tabWidth = (INNER - 6 * (#order - 1)) / #order
     for i, key in ipairs(order) do
         local tab = FlatButton(frame, tabWidth, 26, labels[key])
+        tab.label:SetFontObject("GameFontNormalSmall")
         tab.key = key
         tab.underline = tab:CreateTexture(nil, "OVERLAY")
         tab.underline:SetPoint("BOTTOMLEFT", 1, 1)
@@ -579,6 +582,192 @@ local function RefreshBadgesPage(page)
 end
 
 ----------------------------------------------------------------------
+-- Ranking page
+----------------------------------------------------------------------
+
+local RANK_ROW = 20
+local RANK_MAX = 100
+
+local function Choose(buttons, key)
+    for k, b in pairs(buttons) do
+        b.selected = (k == key)
+        b:SetBackdropColor(unpack(b.selected and C.tabOn or C.tabOff))
+        b:SetBackdropBorderColor(unpack(b.selected and C.border or C.cardBorder))
+    end
+end
+
+local function Ordinal(n)
+    if L["ORDINAL_FR"] == "yes" then
+        return n == 1 and "1er" or (n .. "e")
+    end
+    local last2, last = n % 100, n % 10
+    if last2 >= 11 and last2 <= 13 then
+        return n .. "th"
+    end
+    return n .. (last == 1 and "st" or last == 2 and "nd" or last == 3 and "rd" or "th")
+end
+ns.Ordinal = Ordinal
+
+local function BuildRankPage()
+    local page = CreateFrame("Frame", nil, ui.body)
+    page:SetAllPoints()
+
+    local half = (INNER - 6) / 2
+    page.scope = {}
+    for i, key in ipairs({ "world", "friends" }) do
+        local b = FlatButton(page, half, 24, key == "world" and L["RANK_WORLD"] or L["RANK_FRIENDS"])
+        b:SetPoint("TOPLEFT", (i - 1) * (half + 6), 0)
+        b:SetScript("OnClick", function()
+            ns.db.rankScope = key
+            ns.RefreshRanking(true)
+        end)
+        page.scope[key] = b
+    end
+
+    page.metric = {}
+    for i, key in ipairs({ "total", "today" }) do
+        local b = FlatButton(page, 104, 20, key == "total" and L["RANK_TOTAL"] or L["RANK_TODAY"])
+        b.label:SetFontObject("GameFontNormalSmall")
+        b:SetPoint("TOPLEFT", (i - 1) * 110, -30)
+        b:SetScript("OnClick", function()
+            ns.db.rankMetric = key
+            ns.RefreshRanking(true)
+        end)
+        page.metric[key] = b
+    end
+
+    page.refresh = FlatButton(page, 104, 20, L["RANK_REFRESH"])
+    page.refresh.label:SetFontObject("GameFontNormalSmall")
+    page.refresh:SetPoint("TOPRIGHT", 0, -30)
+    page.refresh:SetScript("OnClick", function()
+        if ns.db.share == false then
+            page.status:SetText(L["RANK_SHARE_OFF"])
+        elseif ns.RequestRanking() then
+            page.status:SetText(L["RANK_WAIT"])
+        else
+            page.status:SetText(L["RANK_TOO_SOON"])
+        end
+    end)
+
+    page.place = Text(page, "GameFontNormal", C.sand)
+    page.place:SetPoint("TOPLEFT", 0, -60)
+    page.status = Text(page, "GameFontHighlightSmall", C.muted, INNER)
+    page.status:SetPoint("TOPLEFT", page.place, "BOTTOMLEFT", 0, -3)
+
+    local listBox = Box(page, C.card, C.cardBorder)
+    listBox:SetPoint("TOPLEFT", 0, -96)
+    listBox:SetPoint("BOTTOMRIGHT", page, "BOTTOMRIGHT", 0, 40)
+    page.empty = Text(listBox, "GameFontHighlightSmall", C.muted, INNER - 24)
+    page.empty:SetPoint("TOPLEFT", 12, -12)
+
+    local scroll = CreateFrame("ScrollFrame", nil, listBox)
+    scroll:SetPoint("TOPLEFT", 4, -4)
+    scroll:SetPoint("BOTTOMRIGHT", -4, 4)
+    scroll:EnableMouseWheel(true)
+    local content = CreateFrame("Frame", nil, scroll)
+    content:SetSize(INNER - 8, RANK_ROW)
+    scroll:SetScrollChild(content)
+    scroll:SetScript("OnMouseWheel", function(self, delta)
+        local max = math.max(0, content:GetHeight() - self:GetHeight())
+        local value = math.min(max, math.max(0, self:GetVerticalScroll() - delta * RANK_ROW * 3))
+        self:SetVerticalScroll(value)
+    end)
+    page.scroll, page.content = scroll, content
+    page.rows = {}
+
+    page.note = Text(page, "GameFontDisableSmall", C.muted, INNER)
+    page.note:SetPoint("TOPLEFT", listBox, "BOTTOMLEFT", 0, -5)
+    return page
+end
+
+local function RankRow(page, i)
+    local row = page.rows[i]
+    if row then
+        return row
+    end
+    row = CreateFrame("Frame", nil, page.content)
+    row:SetSize(INNER - 8, RANK_ROW)
+    row:SetPoint("TOPLEFT", 0, -(i - 1) * RANK_ROW)
+    row.bg = row:CreateTexture(nil, "BACKGROUND")
+    row.bg:SetAllPoints()
+    row.bg:SetColorTexture(C.green[1], C.green[2], C.green[3], 0.16)
+    row.place = Text(row, "GameFontHighlightSmall", C.muted)
+    row.place:SetPoint("LEFT", 2, 0)
+    row.place:SetWidth(34)
+    row.place:SetJustifyH("RIGHT")
+    row.value = Text(row, "GameFontHighlightSmall", C.text)
+    row.value:SetPoint("RIGHT", -6, 0)
+    row.value:SetJustifyH("RIGHT")
+    row.name = Text(row, "GameFontHighlightSmall", C.text)
+    row.name:SetPoint("LEFT", row.place, "RIGHT", 8, 0)
+    row.name:SetPoint("RIGHT", row.value, "LEFT", -8, 0)
+    page.rows[i] = row
+    return row
+end
+
+local function RankName(entry)
+    local name, realm = entry.name:match("^(.-)%-(.+)$")
+    name = name or entry.name
+    if realm and realm ~= ns.MyRealm() then
+        name = name .. "-" .. realm
+    end
+    local colors = RAID_CLASS_COLORS and entry.class and RAID_CLASS_COLORS[entry.class]
+    if colors and colors.colorStr then
+        name = "|c" .. colors.colorStr .. name .. "|r"
+    end
+    if entry.me then
+        name = name .. " |cff9fb0a6(" .. L["RANK_YOU"] .. ")|r"
+    elseif entry.tag then
+        name = name .. " |cff9fb0a6" .. entry.tag .. "|r"
+    end
+    return name
+end
+
+local function RefreshRankPage(page)
+    local scope = ns.db.rankScope == "friends" and "friends" or "world"
+    local metric = ns.db.rankMetric == "today" and "today" or "total"
+    Choose(page.scope, scope)
+    Choose(page.metric, metric)
+    local list, place = ns.Ranking(scope, metric)
+    local shown = math.min(#list, RANK_MAX)
+    for i = 1, shown do
+        local entry, row = list[i], RankRow(page, i)
+        row.place:SetText(Ordinal(i))
+        row.name:SetText(RankName(entry))
+        row.value:SetText(ns.Steps(entry.value))
+        row.bg:SetShown(entry.me == true)
+        row:Show()
+    end
+    for i = shown + 1, #page.rows do
+        page.rows[i]:Hide()
+    end
+    page.content:SetHeight(math.max(RANK_ROW, shown * RANK_ROW))
+    local alone = #list <= 1
+    page.empty:SetShown(alone)
+    page.scroll:SetShown(not alone)
+    page.empty:SetText(scope == "friends" and L["RANK_EMPTY_FRIENDS"] or L["RANK_EMPTY_WORLD"])
+    page.place:SetText(string.format(L["RANK_PLACE"], Ordinal(place or 1), #list))
+    if ns.db.share == false then
+        page.note:SetText(L["RANK_SHARE_OFF"])
+    else
+        page.note:SetText(scope == "friends" and L["RANK_NOTE_FRIENDS"] or L["RANK_NOTE_WORLD"])
+    end
+end
+
+local lastRankRefresh = 0
+
+-- Called when numbers come in from other players.
+function ns.RefreshRanking(force)
+    if not (frame and frame:IsShown() and ns.db.tab == "rank") then
+        return
+    end
+    if force or GetTime() - lastRankRefresh > 1 then
+        lastRankRefresh = GetTime()
+        RefreshRankPage(ui.pages.rank)
+    end
+end
+
+----------------------------------------------------------------------
 -- Pocket counter
 ----------------------------------------------------------------------
 
@@ -726,6 +915,7 @@ function ns.CreateUI()
     ui.pages.today = BuildTodayPage()
     ui.pages.history = BuildHistoryPage()
     ui.pages.badges = BuildBadgesPage()
+    ui.pages.rank = BuildRankPage()
     BuildCounter()
     counter:SetShown(ns.db.showCounter)
     ns.RefreshCounter()
@@ -739,6 +929,9 @@ function ns.SelectTab(key)
         tab:SetBackdropColor(unpack(on and C.tabOn or C.tabOff))
         tab.underline:SetShown(on)
         ui.pages[k]:SetShown(on)
+    end
+    if key == "rank" and ns.db.share ~= false then
+        ns.RequestRanking()
     end
     ns.Refresh()
 end
@@ -783,6 +976,8 @@ function ns.Refresh()
         RefreshHistoryPage(ui.pages.history)
     elseif key == "badges" then
         RefreshBadgesPage(ui.pages.badges)
+    elseif key == "rank" then
+        RefreshRankPage(ui.pages.rank)
     else
         RefreshTodayPage(ui.pages.today)
     end

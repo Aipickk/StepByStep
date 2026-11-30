@@ -1,8 +1,8 @@
 ## Interface: 16001
 ## Title: Step by Step
 ## Title-frFR: Pas à pas
-## Notes: Counts your character's steps, with a daily goal, a 14-day history and badges.
-## Notes-frFR: Compte les pas de ton personnage, avec un objectif du jour, un historique de 14 jours et des badges.
+## Notes: Counts your character's steps, with a daily goal, a 14-day history, badges, a ranking and your steps in your tooltip.
+## Notes-frFR: Compte les pas de ton personnage, avec un objectif du jour, un historique de 14 jours, des badges, un classement et tes pas dans ton infobulle.
 ## Author: Aipickk
 ## Version: 1.0.0
 ## Category: Miscellaneous
@@ -16,5 +16,6 @@ Locales\enUS.lua
 Locales\frFR.lua
 Data.lua
 Core.lua
+Comm.lua
 UI.lua
 Options.lua

@@ -37,6 +37,10 @@ local DEFAULTS = {
     toast = true,
     miles = false,
     goal = 10000,
+    share = true,
+    tooltip = true,
+    rankScope = "world",
+    rankMetric = "total",
 }
 
 local function InitDB()
@@ -49,6 +53,7 @@ local function InitDB()
         end
     end
     db.chars = db.chars or {}
+    db.players = db.players or {}
     char.total = Fill(char.total or {})
     char.days = char.days or {}
     char.badges = char.badges or {}
@@ -439,6 +444,7 @@ eventFrame:SetScript("OnEvent", function(_, event, arg1)
         if hooksecurefunc and JumpOrAscendStart then
             hooksecurefunc("JumpOrAscendStart", ns.CountJump)
         end
+        ns.StartComm()
     elseif event == "PLAYER_LOGOUT" then
         if ns.char then
             ns.SaveCharacterSummary()
@@ -496,6 +502,11 @@ SlashCmdList["STEPBYSTEP"] = function(msg)
     elseif cmd == "minimap" or cmd == "minicarte" then
         local m = ns.db.minimap or {}
         ns.SetMinimapButtonShown(m.hide == true)
+    elseif cmd == "rank" or cmd == "ranking" or cmd == "classement" then
+        ns.ShowWindow("rank")
+    elseif cmd == "share" or cmd == "partage" or cmd == "partager" then
+        ns.SetSharing(not (ns.db.share ~= false))
+        ns.Print(ns.db.share and L["SHARE_ON"] or L["SHARE_OFF"])
     elseif cmd == "help" or cmd == "aide" or cmd == "?" then
         ns.Print(L["HELP"])
     else
