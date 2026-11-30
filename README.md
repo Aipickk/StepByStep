@@ -47,6 +47,10 @@ Addons can't reach the Internet, so there is no website behind the ranking: the 
 - A button sits around the minimap: left click opens or closes the window, right click opens the settings, and you can drag it around the minimap.
 - Step by Step has its own page in the game menu: Options > AddOns > Step by Step, with the pocket counter, the banner, the chat line, the sound, the units, sharing, the tooltip line and the daily goal.
 
+## Fonts
+
+The window uses Cinzel and Inter, under the SIL Open Font License (license files in Media/Fonts).
+
 ---
 
 # Pas à pas
@@ -97,3 +101,7 @@ Un addon n'a pas accès à Internet, donc il n'y a pas de site derrière le clas
 
 - Un bouton se trouve autour de la minicarte : clic gauche pour ouvrir ou fermer la fenêtre, clic droit pour les réglages, et tu peux le faire glisser autour de la minicarte.
 - Pas à pas a sa propre page dans le menu du jeu : Options > AddOns > Pas à pas, avec le compteur de poche, la bannière, la ligne dans la discussion, le son, les unités, le partage, la ligne de l'infobulle et l'objectif du jour.
+
+## Polices
+
+La fenêtre utilise Cinzel et Inter, sous licence SIL Open Font License (fichiers de licence dans Media/Fonts).

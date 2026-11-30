@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.0
+
+- New look, "Compass": night-blue map with a brass border and rivets, so the window can be recognised at a glance.
+- New fonts: Cinzel for titles and Inter for text (SIL Open Font License, in Media\Fonts). If the game can't load them, it keeps its own font.
+
 ## 1.0.2
 
 - Character names with a space (WoW Forever allows them) now work in the tooltip and the ranking. 1.0.1 left them out.
@@ -25,6 +30,11 @@
 ---
 
 # Journal des modifications
+
+## 1.1.0
+
+- Nouvelle apparence, « Boussole » : carte bleu nuit avec une bordure en laiton et des rivets, pour reconnaître la fenêtre au premier coup d'œil.
+- Nouvelles polices : Cinzel pour les titres et Inter pour le texte (licence SIL Open Font License, dans Media\Fonts). Si le jeu ne peut pas les charger, il garde sa propre police.
 
 ## 1.0.2
 

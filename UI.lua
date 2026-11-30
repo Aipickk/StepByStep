@@ -51,6 +51,9 @@ local C = {
     tabOn      = { 0.13, 0.19, 0.15, 1 },
     tabOff     = { 0.06, 0.085, 0.072, 1 },
 }
+for key, value in pairs(ns.THEME.colors) do
+    C[key] = value
+end
 
 local frame, counter, toast
 local ui = { pages = {} }
@@ -73,6 +76,7 @@ end
 
 local function Text(parent, font, color, wrapWidth)
     local t = parent:CreateFontString(nil, "OVERLAY", font)
+    ns.ThemeFont(t, font)
     t:SetJustifyH("LEFT")
     t:SetTextColor(unpack(color or C.text))
     if wrapWidth then
@@ -203,6 +207,7 @@ local function BuildShell()
     frame:SetFrameStrata("MEDIUM")
     frame:SetClampedToScreen(true)
     Paint(frame, C.bg, C.border)
+    ns.ThemeDecorate(frame)
     frame:SetMovable(true)
     frame:EnableMouse(true)
     frame:RegisterForDrag("LeftButton")
@@ -250,6 +255,7 @@ local function BuildShell()
     for i, key in ipairs(order) do
         local tab = FlatButton(frame, tabWidth, 26, labels[key])
         tab.label:SetFontObject("GameFontNormalSmall")
+        ns.ThemeFont(tab.label, "GameFontNormalSmall")
         tab.key = key
         tab.underline = tab:CreateTexture(nil, "OVERLAY")
         tab.underline:SetPoint("BOTTOMLEFT", 1, 1)
@@ -628,6 +634,7 @@ local function BuildRankPage()
     for i, key in ipairs({ "total", "today" }) do
         local b = FlatButton(page, 104, 20, key == "total" and L["RANK_TOTAL"] or L["RANK_TODAY"])
         b.label:SetFontObject("GameFontNormalSmall")
+        ns.ThemeFont(b.label, "GameFontNormalSmall")
         b:SetPoint("TOPLEFT", (i - 1) * 110, -30)
         b:SetScript("OnClick", function()
             ns.db.rankMetric = key
@@ -638,6 +645,7 @@ local function BuildRankPage()
 
     page.refresh = FlatButton(page, 104, 20, L["RANK_REFRESH"])
     page.refresh.label:SetFontObject("GameFontNormalSmall")
+    ns.ThemeFont(page.refresh.label, "GameFontNormalSmall")
     page.refresh:SetPoint("TOPRIGHT", 0, -30)
     page.refresh:SetScript("OnClick", function()
         if ns.db.share == false then
