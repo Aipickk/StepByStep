@@ -8,7 +8,7 @@ ns.LANG = "fr"
 
 L["TITLE"] = "Pas à pas"
 L["SUBTITLE"] = "Chaque pas en Azeroth compte"
-L["FOOTER"] = "Les pas sont calculés à partir de ta vitesse : environ 1,2 m par pas en marchant, 2,1 m en courant."
+L["FOOTER"] = "Les pas sont calculés à partir de ta vitesse et de la longueur du pas de ta race, mesurée en jeu."
 L["THOUSANDS"] = " "
 L["DECIMAL"] = ","
 L["UNIT_M"] = "m"

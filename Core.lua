@@ -300,6 +300,25 @@ end
 
 local currentMap
 
+-- Step lengths (yards) for the player's race and sex.
+function ns.StepLengths()
+    if not ns.steps then
+        local race
+        if UnitRace then
+            race = select(2, UnitRace("player"))
+        end
+        local sex = UnitSex and UnitSex("player") or 2
+        local byRace = race and ns.CADENCE[race]
+        local cadence = byRace and (byRace[sex] or byRace[2] or byRace[3]) or ns.DEFAULT_CADENCE
+        ns.steps = {
+            walk = ns.WALK_SPEED / cadence.walk,
+            run = ns.RUN_SPEED / cadence.run,
+            measured = byRace and (byRace[sex] ~= nil) or false,
+        }
+    end
+    return ns.steps
+end
+
 function ns.AddMovement(mode, yards, seconds)
     local today = ns.Today()
     local total, session = ns.char.total, ns.session
@@ -307,7 +326,8 @@ function ns.AddMovement(mode, yards, seconds)
     total[mode] = total[mode] + yards
     session[mode] = session[mode] + yards
     if ns.STEP_MODES[mode] then
-        local steps = yards / (mode == "walk" and ns.WALK_STEP or ns.RUN_STEP)
+        local lengths = ns.StepLengths()
+        local steps = yards / (mode == "walk" and lengths.walk or lengths.run)
         today.steps = today.steps + steps
         total.steps = total.steps + steps
         session.steps = session.steps + steps

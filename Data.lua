@@ -5,16 +5,29 @@ local _, ns = ...
 --
 -- The game has no step data: the addon reads the character's speed
 -- (yards per second) several times a second and adds up the distance.
--- Steps are that distance divided by a step length: a walking step is
--- about 1.2 m, a running step about 2.1 m. Both were measured on videos of
--- an orc at the normal speeds: running at 7 yards per second makes 3 steps
--- per second (7 / 3 = 2.33 yards per step), walking at 2.5 yards per second
--- makes 1.86 steps per second (1.35 yards per step).
+-- Steps are that distance divided by the step length of the character's
+-- race and sex. Each length was measured on an in-game video: the number
+-- of steps per second at the normal walking speed (2.5 yards per second)
+-- and running speed (7 yards per second).
 ----------------------------------------------------------------------
 
 ns.METERS_PER_YARD = 0.9144
-ns.WALK_STEP = 1.35          -- yards per step when walking (1.86 steps per second at 2.5 yd/s)
-ns.RUN_STEP = 7 / 3          -- yards per step when running (3 steps per second at 7 yd/s)
+ns.WALK_SPEED = 2.5          -- normal walking speed, yards per second
+ns.RUN_SPEED = 7             -- normal running speed, yards per second
+
+-- Steps per second measured in game, by race (UnitRace file name) and sex
+-- (UnitSex: 2 male, 3 female).
+ns.CADENCE = {
+    Orc = {
+        [2] = { walk = 1.86, run = 3.00 },   -- 30/11/2026
+    },
+    Human = {
+        [2] = { walk = 2.01, run = 3.00 },   -- 30/11/2026
+    },
+}
+-- Used until a race or sex is measured: the average of the measures above.
+ns.DEFAULT_CADENCE = { walk = 1.94, run = 3.00 }
+
 ns.WALK_SPEED_MAX = 4        -- yards per second: slower than this is a walk
 ns.TICK = 0.25               -- seconds between two speed readings
 ns.MAX_SPEED = 100           -- yards per second: faster readings are ignored (teleports)

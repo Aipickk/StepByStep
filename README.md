@@ -14,7 +14,7 @@
 
 ## How steps are counted
 
-The game has no step data. Step by Step reads your character's speed four times a second and adds up the distance. A walking step is about 1.2 m and a running step about 2.1 m (measured on an orc: about 1.9 steps per second when walking, 3 when running). Only movement on foot makes steps (walking, running, and running back as a ghost); swimming, mounts, flight paths, vehicles and flying forms are counted as distance. Movement in the air (jumps, falls) and teleports are left out. Steps are counted per character, and the history keeps 60 days.
+The game has no step data. Step by Step reads your character's speed four times a second and adds up the distance. The step length depends on your race and sex: it was measured on in-game videos, by counting the steps per second at the normal walking and running speeds (for example, a male orc makes about 1.9 steps per second when walking and 3 when running, so a walking step of about 1.2 m and a running step of about 2.1 m). Races not measured yet use the average of the measured ones. Only movement on foot makes steps (walking, running, and running back as a ghost); swimming, mounts, flight paths, vehicles and flying forms are counted as distance. Movement in the air (jumps, falls) and teleports are left out. Steps are counted per character, and the history keeps 60 days.
 
 ## Commands
 
@@ -51,7 +51,7 @@ The game has no step data. Step by Step reads your character's speed four times 
 
 ## Comment les pas sont comptés
 
-Le jeu ne connaît pas les pas. Pas à pas lit la vitesse de ton personnage quatre fois par seconde et additionne la distance. Un pas de marche fait environ 1,2 m et un pas de course environ 2,1 m (mesuré sur un orc : environ 1,9 pas par seconde en marchant, 3 en courant). Seuls les déplacements à pied font des pas (marche, course et retour en fantôme) ; la nage, les montures, les trajets aériens, les véhicules et les formes de vol comptent comme distance. Les mouvements en l'air (sauts, chutes) et les téléportations ne comptent pas. Les pas sont comptés par personnage, et l'historique garde 60 jours.
+Le jeu ne connaît pas les pas. Pas à pas lit la vitesse de ton personnage quatre fois par seconde et additionne la distance. La longueur du pas dépend de ta race et de ton sexe : elle a été mesurée sur des vidéos en jeu, en comptant les pas par seconde aux vitesses normales de marche et de course (par exemple, un orc fait environ 1,9 pas par seconde en marchant et 3 en courant, soit un pas de marche d'environ 1,2 m et un pas de course d'environ 2,1 m). Les races pas encore mesurées utilisent la moyenne des races mesurées. Seuls les déplacements à pied font des pas (marche, course et retour en fantôme) ; la nage, les montures, les trajets aériens, les véhicules et les formes de vol comptent comme distance. Les mouvements en l'air (sauts, chutes) et les téléportations ne comptent pas. Les pas sont comptés par personnage, et l'historique garde 60 jours.
 
 ## Commandes
 
