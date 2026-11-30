@@ -152,3 +152,14 @@ L["SHARE_ON"] = "Partage activé : les joueurs qui ont l'addon voient tes pas da
 L["SHARE_OFF"] = "Partage coupé : tes pas restent sur ton ordinateur."
 L["OPT_SHARE"] = "Partager mes pas avec les autres joueurs (infobulle et classement)"
 L["OPT_TOOLTIP"] = "Afficher les pas des autres joueurs dans leur infobulle"
+
+-- Mise en forme de la fenêtre (1.2.0)
+L["DIAL_TODAY"] = "Aujourd'hui"
+L["DIAL_OF"] = "pas sur %s"
+L["DIAL_DONE"] = "Objectif atteint !"
+L["FIG_FOOT"] = "à pied"
+L["FIG_STREAK"] = "objectif de suite"
+L["FIG_STREAK_N"] = "%d j"
+L["ZONE_HERE"] = "Zone actuelle"
+L["LOG_SUB"] = "Carnet de route du jour"
+L["MODES_TITLE"] = "Comment tu t'es déplacé aujourd'hui"

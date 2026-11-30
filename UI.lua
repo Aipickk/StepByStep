@@ -5,7 +5,7 @@ local L = ns.L
 -- Look and layout
 ----------------------------------------------------------------------
 
-local WIDTH, HEIGHT = 380, 560
+local WIDTH, HEIGHT = 380, 620
 local PAD = 14
 local INNER = WIDTH - PAD * 2
 local WHITE = "Interface\\Buttons\\WHITE8X8"
@@ -201,6 +201,15 @@ end
 -- Window shell
 ----------------------------------------------------------------------
 
+local TABBAR = 50
+local SHAPES = "Interface\\AddOns\\StepByStep\\Media\\Shapes\\"
+local TAB_ICONS = {
+    today = "Interface\\Icons\\Ability_Rogue_Sprint",
+    history = "Interface\\Icons\\INV_Misc_Book_09",
+    badges = "Interface\\Icons\\INV_Misc_Ribbon_01",
+    rank = "Interface\\Icons\\INV_Misc_Head_Dragon_01",
+}
+
 local function BuildShell()
     frame = CreateFrame("Frame", "StepByStepFrame", UIParent, "BackdropTemplate")
     frame:SetSize(WIDTH, HEIGHT)
@@ -230,86 +239,272 @@ local function BuildShell()
     line:SetHeight(1)
     line:SetColorTexture(unpack(C.border))
 
-    local logo = header:CreateTexture(nil, "ARTWORK")
-    logo:SetSize(42, 42)
-    logo:SetPoint("LEFT", 10, 0)
-    logo:SetTexture(LOGO)
-
     local title = Text(header, "GameFontNormalLarge", C.sand)
-    title:SetPoint("TOPLEFT", logo, "TOPRIGHT", 10, -4)
+    title:SetPoint("TOPLEFT", 18, -14)
     title:SetText(L["TITLE"])
     local subtitle = Text(header, "GameFontHighlightSmall", C.muted)
     subtitle:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -4)
     subtitle:SetText(L["SUBTITLE"])
 
     local close = CreateFrame("Button", nil, header, "UIPanelCloseButton")
-    close:SetPoint("TOPRIGHT", 2, 2)
+    close:SetPoint("TOPRIGHT", -6, -6)
+    close:SetScale(0.85)
     close:SetScript("OnClick", function()
         ns.HideWindow()
     end)
 
+    -- Tab bar along the bottom, icon over label.
+    local barFrame = CreateFrame("Frame", nil, frame)
+    barFrame:SetPoint("BOTTOMLEFT", 2, 2)
+    barFrame:SetPoint("BOTTOMRIGHT", -2, 2)
+    barFrame:SetHeight(TABBAR)
+    local barBg = barFrame:CreateTexture(nil, "BACKGROUND")
+    barBg:SetAllPoints()
+    barBg:SetColorTexture(0, 0, 0, 0.28)
+    local barLine = barFrame:CreateTexture(nil, "BORDER")
+    barLine:SetPoint("TOPLEFT")
+    barLine:SetPoint("TOPRIGHT")
+    barLine:SetHeight(1)
+    barLine:SetColorTexture(unpack(C.border))
+
     ui.tabs = {}
     local order = { "today", "history", "badges", "rank" }
     local labels = { today = L["TAB_TODAY"], history = L["TAB_HISTORY"], badges = L["TAB_BADGES"], rank = L["TAB_RANK"] }
-    local tabWidth = (INNER - 6 * (#order - 1)) / #order
+    local tabWidth = (WIDTH - 4) / #order
     for i, key in ipairs(order) do
-        local tab = FlatButton(frame, tabWidth, 26, labels[key])
-        tab.label:SetFontObject("GameFontNormalSmall")
-        ns.ThemeFont(tab.label, "GameFontNormalSmall")
+        local tab = CreateFrame("Button", nil, barFrame)
+        tab:SetSize(tabWidth, TABBAR)
+        tab:SetPoint("TOPLEFT", (i - 1) * tabWidth, 0)
         tab.key = key
+        tab.hover = tab:CreateTexture(nil, "BACKGROUND", nil, 1)
+        tab.hover:SetAllPoints()
+        tab.hover:SetColorTexture(1, 1, 1, 0.05)
+        tab.hover:Hide()
         tab.underline = tab:CreateTexture(nil, "OVERLAY")
-        tab.underline:SetPoint("BOTTOMLEFT", 1, 1)
-        tab.underline:SetPoint("BOTTOMRIGHT", -1, 1)
+        tab.underline:SetPoint("TOPLEFT", 10, 0)
+        tab.underline:SetPoint("TOPRIGHT", -10, 0)
         tab.underline:SetHeight(2)
-        tab.underline:SetColorTexture(unpack(C.green))
+        tab.underline:SetColorTexture(unpack(C.sand))
+        tab.icon = tab:CreateTexture(nil, "ARTWORK")
+        tab.icon:SetSize(20, 20)
+        tab.icon:SetPoint("TOP", 0, -8)
+        tab.icon:SetTexture(TAB_ICONS[key])
+        tab.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+        tab.label = Text(tab, "GameFontHighlightSmall", C.muted)
+        tab.label:SetPoint("TOP", tab.icon, "BOTTOM", 0, -3)
+        tab.label:SetJustifyH("CENTER")
+        tab.label:SetText(labels[key])
         tab:SetScript("OnClick", function(self)
             ns.SelectTab(self.key)
         end)
-        tab:SetPoint("TOPLEFT", header, "BOTTOMLEFT", PAD - 1 + (i - 1) * (tabWidth + 6), -10)
+        tab:SetScript("OnEnter", function(self) self.hover:Show() end)
+        tab:SetScript("OnLeave", function(self) self.hover:Hide() end)
         ui.tabs[key] = tab
     end
 
     ui.body = CreateFrame("Frame", nil, frame)
-    ui.body:SetPoint("TOPLEFT", header, "BOTTOMLEFT", PAD - 1, -46)
-    ui.body:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -PAD, PAD + 22)
-
-    local credit = Text(frame, "GameFontDisableSmall", C.muted, INNER)
-    credit:SetPoint("BOTTOM", 0, 8)
-    credit:SetJustifyH("CENTER")
-    credit:SetText(L["FOOTER"])
+    ui.body:SetPoint("TOPLEFT", header, "BOTTOMLEFT", PAD - 1, -12)
+    ui.body:SetPoint("BOTTOMRIGHT", frame, "BOTTOMRIGHT", -PAD, TABBAR + 10)
 end
 
 ----------------------------------------------------------------------
 -- Today page
 ----------------------------------------------------------------------
 
+local DIAL_DOTS = 48
+local DIAL_RADIUS = 84
+local PAGE_W = INNER - 10
+
+-- "label .......... value" with a dotted leader.
+local function LeaderLine(parent, width)
+    local row = CreateFrame("Frame", nil, parent)
+    row:SetSize(width, 18)
+    row.label = Text(row, "GameFontHighlight", C.text)
+    row.label:SetPoint("LEFT", 0, 0)
+    row.value = Text(row, "GameFontHighlight", C.text)
+    row.value:SetPoint("RIGHT", 0, 0)
+    row.value:SetJustifyH("RIGHT")
+    row.dots = row:CreateTexture(nil, "ARTWORK")
+    row.dots:SetTexture(SHAPES .. "Dots", "REPEAT", "CLAMP")
+    row.dots:SetHorizTile(true)
+    row.dots:SetHeight(4)
+    row.dots:SetVertexColor(C.muted[1], C.muted[2], C.muted[3], 0.6)
+    row.dots:SetPoint("BOTTOMLEFT", row.label, "BOTTOMRIGHT", 6, 2)
+    row.dots:SetPoint("BOTTOMRIGHT", row.value, "BOTTOMLEFT", -6, 2)
+    return row
+end
+
+local MODE_COLORS = {
+    run = C.sand, walk = { 0.44, 0.62, 0.85, 1 }, swim = { 0.35, 0.80, 0.85, 1 }, mount = { 0.56, 0.89, 0.69, 1 },
+    taxi = { 0.75, 0.62, 0.95, 1 }, other = { 0.40, 0.46, 0.56, 1 },
+}
+local MODE_ORDER = { "run", "walk", "swim", "mount", "taxi", "other" }
+
 local function BuildTodayPage()
     local page = CreateFrame("Frame", nil, ui.body)
     page:SetAllPoints()
 
-    page.big = Text(page, "GameFontNormalHuge", C.text)
-    page.big:SetPoint("TOP", 0, -4)
+    local scroll = CreateFrame("ScrollFrame", nil, page)
+    scroll:SetPoint("TOPLEFT", 0, 0)
+    scroll:SetPoint("BOTTOMRIGHT", 0, 0)
+    scroll:EnableMouseWheel(true)
+    local c = CreateFrame("Frame", nil, scroll)
+    c:SetSize(PAGE_W, 800)
+    scroll:SetScrollChild(c)
+    scroll:SetScript("OnMouseWheel", function(self, delta)
+        local max = math.max(0, c:GetHeight() - self:GetHeight())
+        self:SetVerticalScroll(math.max(0, math.min(max, self:GetVerticalScroll() - delta * 40)))
+        page.thumbUpdate()
+    end)
+    page.scroll, page.child = scroll, c
+    local thumb = page:CreateTexture(nil, "OVERLAY")
+    thumb:SetWidth(3)
+    thumb:SetColorTexture(unpack(C.sand))
+    page.thumbUpdate = function()
+        local visible, total = scroll:GetHeight(), c:GetHeight()
+        if not visible or total <= visible then
+            thumb:Hide()
+            return
+        end
+        local h = math.max(24, visible * visible / total)
+        local off = (visible - h) * (scroll:GetVerticalScroll() / (total - visible))
+        thumb:SetHeight(h)
+        thumb:ClearAllPoints()
+        thumb:SetPoint("TOPRIGHT", page, "TOPRIGHT", 4, -off)
+        thumb:Show()
+    end
+
+    -- The dial: dots around the count, lit up to the goal.
+    local dial = CreateFrame("Frame", nil, c)
+    dial:SetSize(DIAL_RADIUS * 2 + 16, DIAL_RADIUS * 2 + 16)
+    dial:SetPoint("TOP", 0, -2)
+    page.dots = {}
+    for i = 1, DIAL_DOTS do
+        local a = math.pi / 2 - (i - 1) * 2 * math.pi / DIAL_DOTS
+        local dot = dial:CreateTexture(nil, "ARTWORK")
+        dot:SetTexture(SHAPES .. "Disc")
+        dot:SetSize(7, 7)
+        dot:SetPoint("CENTER", dial, "CENTER", math.cos(a) * DIAL_RADIUS, math.sin(a) * DIAL_RADIUS)
+        page.dots[i] = dot
+    end
+    local glow = dial:CreateTexture(nil, "BACKGROUND")
+    glow:SetTexture(SHAPES .. "Glow")
+    glow:SetSize(DIAL_RADIUS * 2, DIAL_RADIUS * 2)
+    glow:SetPoint("CENTER")
+    glow:SetVertexColor(C.sand[1], C.sand[2], C.sand[3], 0.12)
+    page.dialTag = Text(dial, "GameFontHighlightSmall", C.muted)
+    page.dialTag:SetPoint("CENTER", 0, 34)
+    page.dialTag:SetText(L["DIAL_TODAY"])
+    page.big = Text(dial, "GameFontNormalHuge", C.text)
+    page.big:SetPoint("CENTER", 0, 8)
     page.big:SetJustifyH("CENTER")
-    page.bigLabel = Text(page, "GameFontHighlightSmall", C.muted)
-    page.bigLabel:SetPoint("TOP", page.big, "BOTTOM", 0, -2)
+    page.bigLabel = Text(dial, "GameFontHighlightSmall", C.muted)
+    page.bigLabel:SetPoint("CENTER", 0, -20)
+    page.pct = Text(dial, "GameFontNormal", C.sand)
+    page.pct:SetPoint("CENTER", 0, -38)
+    dial:EnableMouse(true)
+    dial:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:AddLine(page.goalLine or "", 1, 1, 1, true)
+        GameTooltip:AddLine(page.streakLine or "", C.sand[1], C.sand[2], C.sand[3], true)
+        GameTooltip:Show()
+    end)
+    dial:SetScript("OnLeave", function() GameTooltip:Hide() end)
 
-    page.goal = Bar(page, 16, C.goalBar)
-    page.goal:SetPoint("TOPLEFT", 0, -58)
-    page.goal:SetWidth(INNER)
-    page.goalText = Text(page.goal, "GameFontHighlightSmall", C.text)
-    page.goalText:SetPoint("CENTER")
+    -- Three figures under the dial.
+    page.figures = {}
+    local third = PAGE_W / 3
+    for i = 1, 3 do
+        local f = CreateFrame("Frame", nil, c)
+        f:SetSize(third, 40)
+        f:SetPoint("TOPLEFT", dial, "BOTTOM", -PAGE_W / 2 + (i - 1) * third, -4)
+        f.value = Text(f, "GameFontHighlightLarge", C.text)
+        f.value:SetPoint("TOP", 0, 0)
+        f.value:SetJustifyH("CENTER")
+        f.label = Text(f, "GameFontHighlightSmall", C.muted)
+        f.label:SetPoint("TOP", f.value, "BOTTOM", 0, -3)
+        f.label:SetJustifyH("CENTER")
+        if i > 1 then
+            local sep = f:CreateTexture(nil, "ARTWORK")
+            sep:SetColorTexture(C.border[1], C.border[2], C.border[3], 0.35)
+            sep:SetSize(1, 30)
+            sep:SetPoint("LEFT", 0, -2)
+        end
+        page.figures[i] = f
+    end
 
-    page.streak = Text(page, "GameFontHighlightSmall", C.sand)
-    page.streak:SetPoint("TOPLEFT", page.goal, "BOTTOMLEFT", 0, -6)
-    page.streak:SetWidth(INNER)
+    -- Where you are.
+    local zone = Box(c, { 0, 0, 0, 0 }, { C.border[1], C.border[2], C.border[3], 0.4 })
+    zone:SetSize(PAGE_W, 30)
+    zone:SetPoint("TOPLEFT", 0, -(DIAL_RADIUS * 2 + 16) - 56)
+    zone.label = Text(zone, "GameFontHighlightSmall", C.muted)
+    zone.label:SetPoint("LEFT", 10, 0)
+    zone.label:SetText(L["ZONE_HERE"])
+    zone.value = Text(zone, "GameFontHighlightSmall", C.text)
+    zone.value:SetPoint("RIGHT", -10, 0)
+    zone.value:SetJustifyH("RIGHT")
+    page.zone = zone
 
-    page.foot = Card(page, L["CARD_FOOT"], 5)
-    page.foot:SetPoint("TOPLEFT", page.goal, "BOTTOMLEFT", 0, -26)
-    page.other = Card(page, L["CARD_OTHER"], 4)
-    page.other:SetPoint("TOPLEFT", page.foot, "BOTTOMLEFT", 0, -8)
+    -- The day's log.
+    page.logDate = Text(c, "GameFontNormalLarge", C.sand)
+    page.logDate:SetPoint("TOPLEFT", zone, "BOTTOMLEFT", 0, -18)
+    page.logSub = Text(c, "GameFontHighlightSmall", C.muted)
+    page.logSub:SetPoint("TOPLEFT", page.logDate, "BOTTOMLEFT", 0, -3)
+    page.logSub:SetText(L["LOG_SUB"])
 
-    page.session = Text(page, "GameFontHighlightSmall", C.muted, INNER)
-    page.session:SetPoint("TOPLEFT", page.other, "BOTTOMLEFT", 0, -10)
+    page.lines = {}
+    local last = page.logSub
+    for i = 1, 9 do
+        local line = LeaderLine(c, PAGE_W)
+        line:SetPoint("TOPLEFT", last, "BOTTOMLEFT", 0, i == 1 and -10 or -4)
+        page.lines[i] = line
+        last = line
+    end
+
+    page.modeTitle = Text(c, "GameFontHighlightSmall", C.muted)
+    page.modeTitle:SetPoint("TOPLEFT", last, "BOTTOMLEFT", 0, -14)
+    page.modeTitle:SetText(L["MODES_TITLE"])
+    local track = c:CreateTexture(nil, "BACKGROUND")
+    track:SetColorTexture(0, 0, 0, 0.4)
+    track:SetSize(PAGE_W, 10)
+    track:SetPoint("TOPLEFT", page.modeTitle, "BOTTOMLEFT", 0, -6)
+    page.modeTrack = track
+    page.modeParts = {}
+    page.modeKeys = {}
+    for i, key in ipairs(MODE_ORDER) do
+        local part = c:CreateTexture(nil, "ARTWORK")
+        part:SetColorTexture(unpack(MODE_COLORS[key]))
+        part:SetHeight(10)
+        page.modeParts[key] = part
+        local k = c:CreateTexture(nil, "ARTWORK")
+        k:SetTexture(SHAPES .. "Disc")
+        k:SetVertexColor(unpack(MODE_COLORS[key]))
+        k:SetSize(8, 8)
+        local col, line = (i - 1) % 3, math.floor((i - 1) / 3)
+        k:SetPoint("TOPLEFT", track, "BOTTOMLEFT", col * (PAGE_W / 3), -8 - line * 16)
+        local label = Text(c, "GameFontHighlightSmall", C.muted)
+        label:SetPoint("LEFT", k, "RIGHT", 4, 0)
+        label:SetText(L["MODE_" .. string.upper(key)])
+        page.modeKeys[key] = label
+    end
+
+    page.zonesTitle = Text(c, "GameFontNormal", C.sand)
+    page.zonesTitle:SetPoint("TOPLEFT", track, "BOTTOMLEFT", 0, -46)
+    page.zonesTitle:SetText(L["ZONES_TITLE"])
+    page.zones = {}
+    last = page.zonesTitle
+    for i = 1, 3 do
+        local line = LeaderLine(c, PAGE_W)
+        line:SetPoint("TOPLEFT", last, "BOTTOMLEFT", 0, i == 1 and -6 or -3)
+        page.zones[i] = line
+        last = line
+    end
+
+    page.session = Text(c, "GameFontHighlightSmall", C.muted, PAGE_W)
+    page.session:SetPoint("TOPLEFT", last, "BOTTOMLEFT", 0, -14)
+    page.credit = Text(c, "GameFontDisableSmall", C.muted, PAGE_W)
+    page.credit:SetPoint("TOPLEFT", page.session, "BOTTOMLEFT", 0, -10)
+    page.credit:SetText(L["FOOTER"])
     return page
 end
 
@@ -318,45 +513,117 @@ local function SetLine(line, label, value)
     line.value:SetText(value)
 end
 
+local function ZoneName(mapID)
+    local info = C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(mapID)
+    return info and info.name or tostring(mapID)
+end
+
 local function RefreshTodayPage(page)
     local today = ns.Today()
     local goal = ns.db.goal or ns.DEFAULT_GOAL
-    page.big:SetText(ns.Steps(today.steps))
-    page.bigLabel:SetText(L["STEPS_TODAY"])
-
     local ratio = math.min(1, today.steps / goal)
-    page.goal:SetValue(ratio)
-    page.goal:SetStatusBarColor(unpack(today.goal and C.goalDone or C.goalBar))
+
+    page.big:SetText(ns.Steps(today.steps))
+    page.bigLabel:SetText(string.format(L["DIAL_OF"], ns.Steps(goal)))
+    page.pct:SetText(today.goal and L["DIAL_DONE"] or (math.floor(ratio * 100) .. " %"))
+    local lit = today.goal and DIAL_DOTS or math.floor(ratio * DIAL_DOTS + 0.5)
+    for i, dot in ipairs(page.dots) do
+        if i <= lit then
+            local col = today.goal and C.goalDone or C.sand
+            dot:SetVertexColor(col[1], col[2], col[3], 1)
+        else
+            dot:SetVertexColor(C.cardBorder[1], C.cardBorder[2], C.cardBorder[3], 1)
+        end
+    end
     if today.goal then
-        page.goalText:SetText(string.format(L["GOAL_DONE_BAR"], ns.Steps(goal)))
+        page.goalLine = string.format(L["GOAL_DONE_BAR"], ns.Steps(goal))
     else
-        page.goalText:SetText(string.format(L["GOAL_BAR"], ns.Steps(today.steps), ns.Steps(goal),
-            math.floor(ratio * 100)))
+        page.goalLine = string.format(L["GOAL_BAR"], ns.Steps(today.steps), ns.Steps(goal), math.floor(ratio * 100))
     end
     local streak = ns.Streak()
-    if streak > 0 then
-        page.streak:SetText(string.format(L["STREAK"], streak))
+    page.streakLine = streak > 0 and string.format(L["STREAK"], streak) or L["STREAK_NONE"]
+
+    local f = page.figures
+    f[1].value:SetText(ns.Distance(ns.FootYards(today)))
+    f[1].label:SetText(L["FIG_FOOT"])
+    f[2].value:SetText(ns.Steps(today.jumps))
+    f[2].label:SetText(L["JUMPS"])
+    f[3].value:SetText(string.format(L["FIG_STREAK_N"], streak))
+    f[3].label:SetText(L["FIG_STREAK"])
+
+    local mapID = C_Map and C_Map.GetBestMapForUnit and C_Map.GetBestMapForUnit("player")
+    if mapID then
+        page.zone.value:SetText(ZoneName(mapID) .. "  ·  " ..
+            string.format(L["STEPS_N"], ns.Steps(ns.char.zones[mapID] or 0)))
     else
-        page.streak:SetText(L["STREAK_NONE"])
+        page.zone.value:SetText("-")
     end
 
-    local f = page.foot.lines
-    SetLine(f[1], L["FOOT_DISTANCE"], ns.Distance(ns.FootYards(today)))
-    SetLine(f[2], L["FOOT_TIME"], ns.Duration(today.time))
-    SetLine(f[3], L["MODE_WALK"] .. " / " .. L["MODE_RUN"],
-        ns.Distance(today.walk) .. " / " .. ns.Distance(today.run))
-    SetLine(f[4], L["MODE_GHOST"], ns.Distance(today.ghost))
-    SetLine(f[5], L["JUMPS"], ns.Steps(today.jumps))
+    page.logDate:SetText(FormatDate(ns.DayKey(0)))
+    local l = page.lines
+    SetLine(l[1], L["STEPS_TODAY"], ns.Steps(today.steps))
+    SetLine(l[2], L["FOOT_DISTANCE"], ns.Distance(ns.FootYards(today)))
+    SetLine(l[3], L["FOOT_TIME"], ns.Duration(today.time))
+    SetLine(l[4], L["MODE_WALK"] .. " / " .. L["MODE_RUN"], ns.Distance(today.walk) .. " / " .. ns.Distance(today.run))
+    SetLine(l[5], L["MODE_GHOST"], ns.Distance(today.ghost))
+    SetLine(l[6], L["MODE_SWIM"], ns.Distance(today.swim))
+    SetLine(l[7], L["MODE_MOUNT"], ns.Distance(today.mount))
+    SetLine(l[8], L["MODE_TAXI"], ns.Distance(today.taxi))
+    SetLine(l[9], L["MODE_OTHER"], ns.Distance(today.other))
 
-    local o = page.other.lines
-    SetLine(o[1], L["MODE_SWIM"], ns.Distance(today.swim))
-    SetLine(o[2], L["MODE_MOUNT"], ns.Distance(today.mount))
-    SetLine(o[3], L["MODE_TAXI"], ns.Distance(today.taxi))
-    SetLine(o[4], L["MODE_OTHER"], ns.Distance(today.other))
+    -- How the day's distance splits between ways of moving.
+    local amounts = {
+        run = today.run or 0, walk = today.walk or 0, swim = today.swim or 0, mount = today.mount or 0,
+        taxi = today.taxi or 0, other = (today.other or 0) + (today.ghost or 0),
+    }
+    local total = 0
+    for _, v in pairs(amounts) do
+        total = total + v
+    end
+    local x = 0
+    for _, key in ipairs(MODE_ORDER) do
+        local part = page.modeParts[key]
+        local w = total > 0 and PAGE_W * amounts[key] / total or 0
+        part:ClearAllPoints()
+        part:SetPoint("TOPLEFT", page.modeTrack, "TOPLEFT", x, 0)
+        part:SetWidth(math.max(0.001, w))
+        part:SetShown(w >= 1)
+        x = x + w
+    end
+
+    local list = {}
+    for id, steps in pairs(ns.char.zones) do
+        list[#list + 1] = { id = id, steps = steps }
+    end
+    table.sort(list, function(a, b) return a.steps > b.steps end)
+    for i, line in ipairs(page.zones) do
+        local entry = list[i]
+        if entry then
+            SetLine(line, i .. ". " .. ZoneName(entry.id), ns.Steps(entry.steps))
+            line.dots:Show()
+            line:Show()
+        elseif i == 1 then
+            SetLine(line, L["ZONES_NONE"], "")
+            line.dots:Hide()
+            line:Show()
+        else
+            line:Hide()
+        end
+    end
 
     local s = ns.session
     page.session:SetText(string.format(L["SESSION_LINE"], ns.Steps(s.steps), ns.Distance(ns.FootYards(s)),
         ns.Steps(s.jumps)))
+
+    -- Height of the scrolling log.
+    local top = page.child:GetTop()
+    local bottom = page.credit:GetBottom()
+    if top and bottom and top > bottom then
+        page.child:SetHeight(top - bottom + 8)
+    else
+        page.child:SetHeight(760)
+    end
+    page.thumbUpdate()
 end
 
 ----------------------------------------------------------------------
@@ -428,11 +695,6 @@ local function BuildHistoryPage()
         last = line
     end
     return page
-end
-
-local function ZoneName(mapID)
-    local info = C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(mapID)
-    return info and info.name or tostring(mapID)
 end
 
 local function RefreshHistoryPage(page)
@@ -934,8 +1196,10 @@ function ns.SelectTab(key)
     for k, tab in pairs(ui.tabs) do
         local on = (k == key)
         tab.selected = on
-        tab:SetBackdropColor(unpack(on and C.tabOn or C.tabOff))
         tab.underline:SetShown(on)
+        tab.label:SetTextColor(unpack(on and C.sand or C.muted))
+        tab.icon:SetDesaturated(not on)
+        tab.icon:SetAlpha(on and 1 or 0.65)
         ui.pages[k]:SetShown(on)
     end
     if key == "rank" and ns.db.share ~= false then

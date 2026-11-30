@@ -151,3 +151,14 @@ L["SHARE_ON"] = "Sharing on: players with the addon see your steps in your toolt
 L["SHARE_OFF"] = "Sharing off: your steps stay on your computer."
 L["OPT_SHARE"] = "Share my steps with other players (tooltip and ranking)"
 L["OPT_TOOLTIP"] = "Show other players' steps in their tooltip"
+
+-- Window layout (1.2.0)
+L["DIAL_TODAY"] = "Today"
+L["DIAL_OF"] = "steps of %s"
+L["DIAL_DONE"] = "Goal reached!"
+L["FIG_FOOT"] = "on foot"
+L["FIG_STREAK"] = "goal streak"
+L["FIG_STREAK_N"] = "%d d"
+L["ZONE_HERE"] = "Current zone"
+L["LOG_SUB"] = "Today's travel log"
+L["MODES_TITLE"] = "How you moved today"

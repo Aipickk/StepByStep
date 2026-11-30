@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.2.0
+
+- New layout: today's steps sit in the middle of a round dial that lights up towards your daily goal, with your distance on foot, jumps and goal streak underneath, and the zone you are in.
+- Below it, today's travel log: every figure on its own dotted line, a bar showing how you moved (run, walk, swim, mount, flight paths), and the zones where you walked the most. The page scrolls.
+- The four tabs are now an icon bar along the bottom of the window, which is a little taller.
+
 ## 1.1.0
 
 - New look, "Compass": night-blue map with a brass border and rivets, so the window can be recognised at a glance.
@@ -30,6 +36,12 @@
 ---
 
 # Journal des modifications
+
+## 1.2.0
+
+- Nouvelle mise en forme : les pas du jour sont au centre d'un cadran rond qui s'allume jusqu'à ton objectif du jour, avec en dessous ta distance à pied, tes sauts et ta série d'objectifs, puis la zone où tu es.
+- En dessous, le carnet de route du jour : chaque chiffre sur sa ligne à pointillés, une barre qui montre comment tu t'es déplacé (course, marche, nage, monture, trajets aériens) et les zones où tu as le plus marché. La page défile.
+- Les quatre onglets forment maintenant une barre d'icônes en bas de la fenêtre, qui est un peu plus haute.
 
 ## 1.1.0
 
