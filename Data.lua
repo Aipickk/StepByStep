@@ -41,6 +41,9 @@ ns.CADENCE = {
         [2] = { walk = 2.01, run = 3.00 },   -- 30/11/2026
         [3] = { walk = 1.99, run = 2.99 },   -- 30/11/2026
     },
+    Skyborne = {                             -- Eolide (raceID 95: Highborne Order, Alliance)
+        [2] = { walk = 2.00, run = 3.00 },   -- 30/11/2026
+    },
     Tauren = {
         -- "Plains Running" racial: up to +60 % speed, in 2 % steps. Running
         -- measured at +2 to +4 % and brought back to the normal speed;
@@ -58,7 +61,7 @@ ns.CADENCE = {
     },
 }
 -- Used until a race or sex is measured: the average of the measures above.
-ns.DEFAULT_CADENCE = { walk = 2.22, run = 2.95 }
+ns.DEFAULT_CADENCE = { walk = 2.20, run = 2.95 }
 
 ns.WALK_SPEED_MAX = 4        -- yards per second: slower than this is a walk
 ns.TICK = 0.25               -- seconds between two speed readings
