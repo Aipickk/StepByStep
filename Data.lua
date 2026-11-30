@@ -43,6 +43,7 @@ ns.CADENCE = {
     },
     Skyborne = {                             -- Eolide (raceID 95: Highborne Order, Alliance)
         [2] = { walk = 2.00, run = 3.00 },   -- 30/11/2026
+        [3] = { walk = 2.13, run = 3.00 },   -- 30/11/2026
     },
     Tauren = {
         -- "Plains Running" racial: up to +60 % speed, in 2 % steps. Running
