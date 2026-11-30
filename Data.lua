@@ -24,6 +24,7 @@ ns.CADENCE = {
     },
     Dwarf = {
         [2] = { walk = 2.51, run = 3.36 },   -- 30/11/2026
+        [3] = { walk = 1.98, run = 2.52 },   -- 30/11/2026
     },
     Human = {
         [2] = { walk = 2.01, run = 3.00 },   -- 30/11/2026
@@ -31,7 +32,7 @@ ns.CADENCE = {
     },
 }
 -- Used until a race or sex is measured: the average of the measures above.
-ns.DEFAULT_CADENCE = { walk = 2.09, run = 3.07 }
+ns.DEFAULT_CADENCE = { walk = 2.08, run = 2.98 }
 
 ns.WALK_SPEED_MAX = 4        -- yards per second: slower than this is a walk
 ns.TICK = 0.25               -- seconds between two speed readings
