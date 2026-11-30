@@ -32,6 +32,7 @@ ns.CADENCE = {
     },
     Scourge = {                              -- Undead
         [2] = { walk = 1.86, run = 3.34 },   -- 30/11/2026
+        [3] = { walk = 2.00, run = 3.01 },   -- 30/11/2026
     },
 }
 -- Used until a race or sex is measured: the average of the measures above.
