@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.2
+
+- Character names with a space (WoW Forever allows them) now work in the tooltip and the ranking. 1.0.1 left them out.
+- Works when the game gives no realm name: players are then known by their name alone.
+
 ## 1.0.1
 
 - Fixed a Lua error (Comm.lua:79) when another player's addon passed on a broken player name. Broken messages from other players are now dropped quietly, and broken names saved by 1.0.0 are removed.
@@ -20,6 +25,11 @@
 ---
 
 # Journal des modifications
+
+## 1.0.2
+
+- Les noms de personnage avec un espace (WoW Forever les autorise) marchent maintenant dans l'infobulle et le classement. La 1.0.1 les laissait de côté.
+- Fonctionne quand le jeu ne donne pas de nom de royaume : les joueurs sont alors reconnus par leur nom seul.
 
 ## 1.0.1
 

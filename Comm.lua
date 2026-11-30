@@ -65,19 +65,18 @@ function ns.MyRealm()
     return realm
 end
 
-function ns.MyFullName()
-    return (UnitName("player") or "?") .. "-" .. ns.MyRealm()
-end
 
--- A character name: letters only (accents included), no spaces,
--- digits or separators.
+-- A character name: letters (accents included), with single spaces
+-- allowed inside as WoW Forever names can have them ("Aipickk
+-- Hunting"), no digits or separators.
 local function ValidName(name)
-    return type(name) == "string" and #name >= 2 and #name <= 48 and not name:find("[%s%d%p]")
+    return type(name) == "string" and #name >= 2 and #name <= 48 and not name:find("[%d%p%c]")
+        and not name:find("^%s") and not name:find("%s$") and not name:find("%s%s")
 end
 
--- "Name-Realm" for a sender, a unit or a Battle.net character, or nil
--- when the name doesn't look like a character (messages from other
--- players can be broken).
+-- The key of a player: "Name-Realm", or just "Name" when the game
+-- gives no realm name (WoW Forever). nil when the name doesn't look
+-- like a character (messages from other players can be broken).
 local function FullName(name, realm)
     if type(name) ~= "string" or Secret(name) then
         return nil
@@ -91,12 +90,20 @@ local function FullName(name, realm)
         realm = ns.MyRealm()
     end
     realm = CleanRealm(realm)
-    if not ValidName(name) or realm == "" or realm:find("[|%c]") then
+    if not ValidName(name) or realm:find("[|%c]") then
         return nil
+    end
+    if realm == "" then
+        return name
     end
     return name .. "-" .. realm
 end
 ns.FullName = FullName
+
+function ns.MyFullName()
+    local name = UnitName("player") or "?"
+    return FullName(name) or name
+end
 
 function ns.UnitFullName(unit)
     local ok, name, realm = pcall(UnitName, unit)
@@ -411,7 +418,7 @@ local function RelayLeaders()
     local players, myRealm = Players(), ns.MyRealm()
     for _, name in ipairs(Leaders()) do
         local e = players[name]
-        local realm = name:match("%-(.+)$")
+        local realm = name:match("%-(.+)$") or ""
         if e and realm ~= myRealm and relayHeard[name] ~= e.s then
             relayHeard[name] = e.s
             Send(Encode(e, name), "CHANNEL", channel)
