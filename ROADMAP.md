@@ -4,7 +4,7 @@ Ideas for future updates. Tick a box when it ships, and add new ideas at the bot
 
 - [ ] Test version 1.0.0 in game (walking, running, mount, swimming, flight path, ghost, jumps, daily goal).
 - [x] Check the step length against the walking and running animations in game (male orc and male human measured on 30 November 2026).
-- [ ] Step length by race and sex: measure every race and sex from a video (walking and running).
+- [x] Step length by race and sex: every race and sex measured from in-game videos on 30 November 2026 (18 models, Skyborne included).
 - [ ] Draw today's walk on the world map.
 
 ---
@@ -15,5 +15,5 @@ Idées pour les prochaines mises à jour. Coche une case quand c'est sorti, et a
 
 - [ ] Tester la version 1.0.0 en jeu (marche, course, monture, nage, trajet aérien, fantôme, sauts, objectif du jour).
 - [x] Comparer la longueur du pas avec les animations de marche et de course en jeu (orc et humain masculins mesurés le 30 novembre 2026).
-- [ ] Longueur du pas selon la race et le sexe : mesurer chaque race et chaque sexe sur une vidéo (marche et course).
+- [x] Longueur du pas selon la race et le sexe : chaque race et chaque sexe mesurés sur des vidéos en jeu le 30 novembre 2026 (18 modèles, Éolides compris).
 - [ ] Tracer la marche du jour sur la carte du monde.

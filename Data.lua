@@ -41,7 +41,7 @@ ns.CADENCE = {
         [2] = { walk = 2.01, run = 3.00 },   -- 30/11/2026
         [3] = { walk = 1.99, run = 2.99 },   -- 30/11/2026
     },
-    Skyborne = {                             -- Eolide (raceID 95: Highborne Order, Alliance)
+    Skyborne = {                             -- Eolide, both variants (raceID 95 Highborne Order / 96 Windshaper: same animations)
         [2] = { walk = 2.00, run = 3.00 },   -- 30/11/2026
         [3] = { walk = 2.13, run = 3.00 },   -- 30/11/2026
     },
