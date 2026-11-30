@@ -6,12 +6,14 @@ local _, ns = ...
 -- The game has no step data: the addon reads the character's speed
 -- (yards per second) several times a second and adds up the distance.
 -- Steps are that distance divided by a step length: a walking step is
--- about 0.75 m, a running step about 1.8 m.
+-- about 0.75 m, a running step about 2.1 m. The running step was measured
+-- on a video of an orc running at the normal speed (7 yards per second):
+-- 3 steps per second, so 7 / 3 = 2.33 yards per step.
 ----------------------------------------------------------------------
 
 ns.METERS_PER_YARD = 0.9144
 ns.WALK_STEP = 0.82          -- yards per step when walking
-ns.RUN_STEP = 2.0            -- yards per step when running
+ns.RUN_STEP = 7 / 3          -- yards per step when running (3 steps per second at 7 yd/s)
 ns.WALK_SPEED_MAX = 4        -- yards per second: slower than this is a walk
 ns.TICK = 0.25               -- seconds between two speed readings
 ns.MAX_SPEED = 100           -- yards per second: faster readings are ignored (teleports)

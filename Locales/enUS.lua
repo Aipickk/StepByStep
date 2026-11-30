@@ -7,7 +7,7 @@ ns.LANG = "en"
 
 L["TITLE"] = "Step by Step"
 L["SUBTITLE"] = "Every step in Azeroth counts"
-L["FOOTER"] = "Steps are worked out from your speed: about 0.75 m per walking step, 1.8 m per running step."
+L["FOOTER"] = "Steps are worked out from your speed: about 0.75 m per walking step, 2.1 m per running step."
 L["THOUSANDS"] = ","
 L["DECIMAL"] = "."
 L["UNIT_M"] = "m"

@@ -14,7 +14,7 @@
 
 ## How steps are counted
 
-The game has no step data. Step by Step reads your character's speed four times a second and adds up the distance. A walking step is about 0.75 m and a running step about 1.8 m. Only movement on foot makes steps (walking, running, and running back as a ghost); swimming, mounts, flight paths, vehicles and flying forms are counted as distance. Movement in the air (jumps, falls) and teleports are left out. Steps are counted per character, and the history keeps 60 days.
+The game has no step data. Step by Step reads your character's speed four times a second and adds up the distance. A walking step is about 0.75 m and a running step about 2.1 m (3 steps per second at the normal running speed). Only movement on foot makes steps (walking, running, and running back as a ghost); swimming, mounts, flight paths, vehicles and flying forms are counted as distance. Movement in the air (jumps, falls) and teleports are left out. Steps are counted per character, and the history keeps 60 days.
 
 ## Commands
 
@@ -51,7 +51,7 @@ The game has no step data. Step by Step reads your character's speed four times 
 
 ## Comment les pas sont comptés
 
-Le jeu ne connaît pas les pas. Pas à pas lit la vitesse de ton personnage quatre fois par seconde et additionne la distance. Un pas de marche fait environ 0,75 m et un pas de course environ 1,8 m. Seuls les déplacements à pied font des pas (marche, course et retour en fantôme) ; la nage, les montures, les trajets aériens, les véhicules et les formes de vol comptent comme distance. Les mouvements en l'air (sauts, chutes) et les téléportations ne comptent pas. Les pas sont comptés par personnage, et l'historique garde 60 jours.
+Le jeu ne connaît pas les pas. Pas à pas lit la vitesse de ton personnage quatre fois par seconde et additionne la distance. Un pas de marche fait environ 0,75 m et un pas de course environ 2,1 m (3 pas par seconde à la vitesse de course normale). Seuls les déplacements à pied font des pas (marche, course et retour en fantôme) ; la nage, les montures, les trajets aériens, les véhicules et les formes de vol comptent comme distance. Les mouvements en l'air (sauts, chutes) et les téléportations ne comptent pas. Les pas sont comptés par personnage, et l'historique garde 60 jours.
 
 ## Commandes
 
