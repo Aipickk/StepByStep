@@ -37,9 +37,10 @@ ns.CADENCE = {
         [3] = { walk = 1.99, run = 2.99 },   -- 30/11/2026
     },
     Tauren = {
-        -- Measured with the "Plains Running" racial at +2 to +4 % speed,
-        -- brought back to the normal speed.
-        [2] = { walk = 1.38, run = 2.21 },   -- 30/11/2026
+        -- "Plains Running" racial: up to +60 % speed, in 2 % steps. Running
+        -- measured at +2 to +4 % and brought back to the normal speed;
+        -- walking measured once the bonus was back to 0 %.
+        [2] = { walk = 1.39, run = 2.21 },   -- 30/11/2026
     },
     Scourge = {                              -- Undead
         [2] = { walk = 1.86, run = 3.34 },   -- 30/11/2026
