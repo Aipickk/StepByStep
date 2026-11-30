@@ -50,6 +50,7 @@ ns.CADENCE = {
     },
     Troll = {
         [2] = { walk = 1.50, run = 2.52 },   -- 30/11/2026
+        [3] = { walk = 1.93, run = 3.00 },   -- 30/11/2026
     },
     Scourge = {                              -- Undead
         [2] = { walk = 1.86, run = 3.34 },   -- 30/11/2026
@@ -57,7 +58,7 @@ ns.CADENCE = {
     },
 }
 -- Used until a race or sex is measured: the average of the measures above.
-ns.DEFAULT_CADENCE = { walk = 2.23, run = 2.94 }
+ns.DEFAULT_CADENCE = { walk = 2.22, run = 2.95 }
 
 ns.WALK_SPEED_MAX = 4        -- yards per second: slower than this is a walk
 ns.TICK = 0.25               -- seconds between two speed readings
