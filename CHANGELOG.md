@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- Fixed a Lua error (Comm.lua:79) when another player's addon passed on a broken player name. Broken messages from other players are now dropped quietly, and broken names saved by 1.0.0 are removed.
+
 ## 1.0.0
 
 - First release for WoW Forever (interface 16001).
@@ -16,6 +20,10 @@
 ---
 
 # Journal des modifications
+
+## 1.0.1
+
+- Correction d'une erreur Lua (Comm.lua:79) quand l'addon d'un autre joueur faisait suivre un nom de joueur mal formé. Les messages cassés venant d'autres joueurs sont maintenant ignorés sans bruit, et les noms cassés enregistrés par la 1.0.0 sont supprimés.
 
 ## 1.0.0
 

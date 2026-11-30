@@ -69,19 +69,32 @@ function ns.MyFullName()
     return (UnitName("player") or "?") .. "-" .. ns.MyRealm()
 end
 
--- "Name-Realm" for a sender, a unit or a Battle.net character.
+-- A character name: letters only (accents included), no spaces,
+-- digits or separators.
+local function ValidName(name)
+    return type(name) == "string" and #name >= 2 and #name <= 48 and not name:find("[%s%d%p]")
+end
+
+-- "Name-Realm" for a sender, a unit or a Battle.net character, or nil
+-- when the name doesn't look like a character (messages from other
+-- players can be broken).
 local function FullName(name, realm)
-    if not name or name == "" or Secret(name) then
+    if type(name) ~= "string" or Secret(name) then
         return nil
     end
-    if name:find("-", 1, true) then
-        local n, r = name:match("^([^%-]+)%-(.+)$")
-        return n .. "-" .. CleanRealm(r)
+    name = name:gsub("^%s+", ""):gsub("%s+$", "")
+    local n, r = name:match("^(.-)%-(.*)$")
+    if n then
+        name, realm = n, r
     end
-    if not realm or realm == "" or Secret(realm) then
+    if type(realm) ~= "string" or Secret(realm) or CleanRealm(realm) == "" then
         realm = ns.MyRealm()
     end
-    return name .. "-" .. CleanRealm(realm)
+    realm = CleanRealm(realm)
+    if not ValidName(name) or realm == "" or realm:find("[|%c]") then
+        return nil
+    end
+    return name .. "-" .. realm
 end
 ns.FullName = FullName
 
@@ -196,7 +209,7 @@ function ns.PrunePlayers()
     local limit = time() - KEEP_DAYS * 86400
     local list = {}
     for name, e in pairs(players) do
-        if (e.h or 0) < limit or name == ns.MyFullName() then
+        if type(e) ~= "table" or (e.h or 0) < limit or name == ns.MyFullName() or FullName(name) ~= name then
             players[name] = nil
         else
             list[#list + 1] = name
@@ -716,10 +729,12 @@ events:SetScript("OnEvent", function(_, event, ...)
     if not started then
         return
     end
+    -- Messages come from other players' addons: a broken one is
+    -- dropped, never shown as an error.
     if event == "CHAT_MSG_ADDON" then
-        OnAddonMessage(...)
+        pcall(OnAddonMessage, ...)
     elseif event == "BN_CHAT_MSG_ADDON" then
-        OnBattleNetMessage(...)
+        pcall(OnBattleNetMessage, ...)
     elseif event == "GROUP_ROSTER_UPDATE" then
         -- New group mates learn my numbers, at most once a minute.
         if Sharing() and time() - lastGroupBroadcast > 60 then
