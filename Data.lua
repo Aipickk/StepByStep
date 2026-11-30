@@ -41,6 +41,7 @@ ns.CADENCE = {
         -- measured at +2 to +4 % and brought back to the normal speed;
         -- walking measured once the bonus was back to 0 %.
         [2] = { walk = 1.39, run = 2.21 },   -- 30/11/2026
+        [3] = { walk = 1.59, run = 2.40 },   -- 30/11/2026
     },
     Scourge = {                              -- Undead
         [2] = { walk = 1.86, run = 3.34 },   -- 30/11/2026
@@ -48,7 +49,7 @@ ns.CADENCE = {
     },
 }
 -- Used until a race or sex is measured: the average of the measures above.
-ns.DEFAULT_CADENCE = { walk = 1.99, run = 2.96 }
+ns.DEFAULT_CADENCE = { walk = 1.95, run = 2.92 }
 
 ns.WALK_SPEED_MAX = 4        -- yards per second: slower than this is a walk
 ns.TICK = 0.25               -- seconds between two speed readings
