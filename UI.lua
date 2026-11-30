@@ -336,9 +336,9 @@ end
 
 local MODE_COLORS = {
     run = C.sand, walk = { 0.44, 0.62, 0.85, 1 }, swim = { 0.35, 0.80, 0.85, 1 }, mount = { 0.56, 0.89, 0.69, 1 },
-    taxi = { 0.75, 0.62, 0.95, 1 }, other = { 0.40, 0.46, 0.56, 1 },
+    taxi = { 0.75, 0.62, 0.95, 1 }, ghost = { 0.85, 0.88, 0.95, 1 }, other = { 0.40, 0.46, 0.56, 1 },
 }
-local MODE_ORDER = { "run", "walk", "swim", "mount", "taxi", "other" }
+local MODE_ORDER = { "run", "walk", "swim", "mount", "taxi", "ghost", "other" }
 
 local function BuildTodayPage()
     local page = CreateFrame("Frame", nil, ui.body)
@@ -484,12 +484,12 @@ local function BuildTodayPage()
         k:SetPoint("TOPLEFT", track, "BOTTOMLEFT", col * (PAGE_W / 3), -8 - line * 16)
         local label = Text(c, "GameFontHighlightSmall", C.muted)
         label:SetPoint("LEFT", k, "RIGHT", 4, 0)
-        label:SetText(L["MODE_" .. string.upper(key)])
+        label:SetText(rawget(L, "LEGEND_" .. string.upper(key)) or L["MODE_" .. string.upper(key)])
         page.modeKeys[key] = label
     end
 
     page.zonesTitle = Text(c, "GameFontNormal", C.sand)
-    page.zonesTitle:SetPoint("TOPLEFT", track, "BOTTOMLEFT", 0, -46)
+    page.zonesTitle:SetPoint("TOPLEFT", track, "BOTTOMLEFT", 0, -62)
     page.zonesTitle:SetText(L["ZONES_TITLE"])
     page.zones = {}
     last = page.zonesTitle
@@ -515,7 +515,22 @@ end
 
 local function ZoneName(mapID)
     local info = C_Map and C_Map.GetMapInfo and C_Map.GetMapInfo(mapID)
-    return info and info.name or tostring(mapID)
+    local name = info and info.name
+    -- Some zone names come from the game as "Name (English name)": keep
+    -- the player's language only.
+    if type(name) == "string" then
+        local locale = GetLocale and GetLocale() or "enUS"
+        if locale ~= "enUS" and locale ~= "enGB" then
+            local base, inner = name:match("^(.-)%s*%(([%a%s'%-]+)%)$")
+            if base and base ~= "" and inner and not inner:find("[\128-\255]") then
+                name = base
+            end
+        end
+        if locale == "frFR" and name == "Thunder Bluff" then
+            name = "Les Pitons-du-Tonnerre"
+        end
+    end
+    return name or tostring(mapID)
 end
 
 local function RefreshTodayPage(page)
@@ -574,7 +589,7 @@ local function RefreshTodayPage(page)
     -- How the day's distance splits between ways of moving.
     local amounts = {
         run = today.run or 0, walk = today.walk or 0, swim = today.swim or 0, mount = today.mount or 0,
-        taxi = today.taxi or 0, other = (today.other or 0) + (today.ghost or 0),
+        taxi = today.taxi or 0, ghost = today.ghost or 0, other = today.other or 0,
     }
     local total = 0
     for _, v in pairs(amounts) do

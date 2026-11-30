@@ -105,6 +105,38 @@ function ns.MyFullName()
     return FullName(name) or name
 end
 
+-- Other names the game gives this character in addon messages. On WoW
+-- Forever our own messages can come back under a longer name than
+-- UnitName gives ("Aipickk Hunting" for "Aipickk"): such a name is
+-- remembered once a message under it carries exactly our own numbers.
+local function SelfNames()
+    if not ns.char then
+        return {}
+    end
+    ns.char.selfNames = ns.char.selfNames or {}
+    return ns.char.selfNames
+end
+
+function ns.IsMe(name)
+    return name ~= nil and (name == ns.MyFullName() or SelfNames()[name] == true)
+end
+
+-- True when the name starts with our own and the numbers are ours.
+local function LooksLikeMe(name, e)
+    local mine = UnitName("player")
+    if type(mine) ~= "string" or Secret(mine) or type(name) ~= "string" or not e then
+        return false
+    end
+    local prefix = name:sub(1, #mine)
+    local after = name:sub(#mine + 1, #mine + 1)
+    if prefix ~= mine or (after ~= " " and after ~= "-") then
+        return false
+    end
+    local total = ns.char and ns.char.total and math.floor(ns.char.total.steps or 0) or -1
+    local class = select(2, UnitClass("player")) or ""
+    return e.c == class and math.abs((e.t or -1) - total) <= 50
+end
+
 function ns.UnitFullName(unit)
     local ok, name, realm = pcall(UnitName, unit)
     if not ok then
@@ -182,10 +214,15 @@ end
 
 -- via: "d" heard from the player, "r" passed on by someone else.
 local function Store(name, e, via, tag)
-    if not name or name == ns.MyFullName() then
+    if not name or ns.IsMe(name) then
         return nil
     end
     local players = Players()
+    if LooksLikeMe(name, e) then
+        SelfNames()[name] = true
+        players[name] = nil
+        return nil
+    end
     local old = players[name]
     if old then
         if via == "r" then
@@ -216,7 +253,10 @@ function ns.PrunePlayers()
     local limit = time() - KEEP_DAYS * 86400
     local list = {}
     for name, e in pairs(players) do
-        if type(e) ~= "table" or (e.h or 0) < limit or name == ns.MyFullName() or FullName(name) ~= name then
+        if type(e) == "table" and LooksLikeMe(name, e) then
+            SelfNames()[name] = true
+        end
+        if type(e) ~= "table" or (e.h or 0) < limit or ns.IsMe(name) or FullName(name) ~= name then
             players[name] = nil
         else
             list[#list + 1] = name
@@ -235,7 +275,7 @@ end
 function ns.Ranking(scope, metric)
     local list = {}
     for name, e in pairs(Players()) do
-        if scope ~= "friends" or e.bt then
+        if not ns.IsMe(name) and (scope ~= "friends" or e.bt) then
             local value = metric == "today" and ns.TodaySteps(e) or (e.t or 0)
             if value > 0 then
                 list[#list + 1] = { name = name, value = value, class = e.c, tag = e.bt }
@@ -603,7 +643,7 @@ local function OnAddonMessage(prefix, text, kind, sender)
         return
     end
     local name = FullName(sender)
-    if not name or name == ns.MyFullName() then
+    if not name or ns.IsMe(name) then
         return
     end
     local reply

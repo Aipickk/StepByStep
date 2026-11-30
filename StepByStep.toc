@@ -4,7 +4,7 @@
 ## Notes: Counts your character's steps, with a daily goal, a 14-day history, badges, a ranking and your steps in your tooltip.
 ## Notes-frFR: Compte les pas de ton personnage, avec un objectif du jour, un historique de 14 jours, des badges, un classement et tes pas dans ton infobulle.
 ## Author: Aipickk
-## Version: 1.2.0
+## Version: 1.2.1
 ## Category: Miscellaneous
 ## Category-frFR: Divers
 ## IconTexture: Interface\AddOns\StepByStep\Media\Logo

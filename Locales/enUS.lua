@@ -24,7 +24,7 @@ L["TAB_TODAY"] = "Today"
 L["TAB_HISTORY"] = "History"
 L["TAB_BADGES"] = "Badges"
 
-L["STEPS_TODAY"] = "steps today"
+L["STEPS_TODAY"] = "Steps today"
 L["GOAL_BAR"] = "%s / %s (%d %%)"
 L["GOAL_DONE_BAR"] = "Daily goal reached: %s steps!"
 L["STREAK"] = "Goal reached %d day(s) in a row"
@@ -162,3 +162,9 @@ L["FIG_STREAK_N"] = "%d d"
 L["ZONE_HERE"] = "Current zone"
 L["LOG_SUB"] = "Today's travel log"
 L["MODES_TITLE"] = "How you moved today"
+
+-- Short names under the split bar of the Today page.
+L["LEGEND_GHOST"] = "As a ghost"
+L["LEGEND_OTHER"] = "Vehicles, flight"
+L["LEGEND_MOUNT"] = "Mounted"
+L["LEGEND_TAXI"] = "Flight paths"

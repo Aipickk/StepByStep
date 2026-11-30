@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.2.1
+
+- Fix: in the ranking, your own character no longer appears twice when WoW Forever sends your messages back under your full name ("Aipickk" and "Aipickk Hunting").
+- Today page: distance as a ghost has its own colour and its own name under the bar (it was counted with vehicles), and the names under the bar are shorter so they all fit.
+- "Steps today" starts with a capital letter, and the "All time" button text fits in its button in French ("Au total").
+- Zone names no longer show the English name in brackets.
+- French: numbers and their % sign stay on the same line.
+
 ## 1.2.0
 
 - New layout: today's steps sit in the middle of a round dial that lights up towards your daily goal, with your distance on foot, jumps and goal streak underneath, and the zone you are in.
@@ -36,6 +44,14 @@
 ---
 
 # Journal des modifications
+
+## 1.2.1
+
+- Correction : dans le classement, ton personnage n'apparaît plus deux fois quand WoW Forever renvoie tes messages sous ton nom complet (« Aipickk » et « Aipickk Hunting »).
+- Page Aujourd'hui : la distance en fantôme a sa propre couleur et son propre nom sous la barre (elle était comptée avec les véhicules), et les noms sous la barre sont plus courts pour tenir en entier.
+- « Pas aujourd'hui » prend une majuscule, et le bouton « Depuis le début » devient « Au total » pour tenir dans son cadre.
+- Les noms de zone n'affichent plus le nom anglais entre parenthèses.
+- Les nombres et leur signe % restent sur la même ligne.
 
 ## 1.2.0
 
