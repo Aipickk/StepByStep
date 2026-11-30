@@ -23,10 +23,11 @@ ns.CADENCE = {
     },
     Human = {
         [2] = { walk = 2.01, run = 3.00 },   -- 30/11/2026
+        [3] = { walk = 1.99, run = 2.99 },   -- 30/11/2026
     },
 }
 -- Used until a race or sex is measured: the average of the measures above.
-ns.DEFAULT_CADENCE = { walk = 1.94, run = 3.00 }
+ns.DEFAULT_CADENCE = { walk = 1.95, run = 3.00 }
 
 ns.WALK_SPEED_MAX = 4        -- yards per second: slower than this is a walk
 ns.TICK = 0.25               -- seconds between two speed readings
