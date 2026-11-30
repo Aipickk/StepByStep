@@ -35,6 +35,7 @@ ns.CADENCE = {
     Gnome = {
         -- Quick little steps when walking, long bounds when running.
         [2] = { walk = 4.29, run = 3.31 },   -- 30/11/2026
+        [3] = { walk = 4.28, run = 3.28 },   -- 30/11/2026
     },
     Human = {
         [2] = { walk = 2.01, run = 3.00 },   -- 30/11/2026
@@ -53,7 +54,7 @@ ns.CADENCE = {
     },
 }
 -- Used until a race or sex is measured: the average of the measures above.
-ns.DEFAULT_CADENCE = { walk = 2.13, run = 2.95 }
+ns.DEFAULT_CADENCE = { walk = 2.29, run = 2.97 }
 
 ns.WALK_SPEED_MAX = 4        -- yards per second: slower than this is a walk
 ns.TICK = 0.25               -- seconds between two speed readings
