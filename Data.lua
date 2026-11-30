@@ -18,6 +18,10 @@ ns.RUN_SPEED = 7             -- normal running speed, yards per second
 -- Steps per second measured in game, by race (UnitRace file name) and sex
 -- (UnitSex: 2 male, 3 female).
 ns.CADENCE = {
+    NightElf = {
+        [2] = { walk = 2.00, run = 3.09 },   -- 30/11/2026
+        [3] = { walk = 2.15, run = 3.08 },   -- 30/11/2026
+    },
     Orc = {
         [2] = { walk = 1.86, run = 3.00 },   -- 30/11/2026
         [3] = { walk = 2.10, run = 3.01 },   -- 30/11/2026
@@ -36,7 +40,7 @@ ns.CADENCE = {
     },
 }
 -- Used until a race or sex is measured: the average of the measures above.
-ns.DEFAULT_CADENCE = { walk = 2.04, run = 3.03 }
+ns.DEFAULT_CADENCE = { walk = 2.05, run = 3.04 }
 
 ns.WALK_SPEED_MAX = 4        -- yards per second: slower than this is a walk
 ns.TICK = 0.25               -- seconds between two speed readings
