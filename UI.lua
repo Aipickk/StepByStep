@@ -213,7 +213,7 @@ local TAB_ICONS = {
 local function BuildShell()
     frame = CreateFrame("Frame", "StepByStepFrame", UIParent, "BackdropTemplate")
     frame:SetSize(WIDTH, HEIGHT)
-    frame:SetFrameStrata("MEDIUM")
+    frame:SetFrameStrata("HIGH")
     frame:SetClampedToScreen(true)
     Paint(frame, C.bg, C.border)
     ns.ThemeDecorate(frame)
