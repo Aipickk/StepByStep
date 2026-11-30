@@ -15,8 +15,10 @@ ns.METERS_PER_YARD = 0.9144
 ns.WALK_SPEED = 2.5          -- normal walking speed, yards per second
 ns.RUN_SPEED = 7             -- normal running speed, yards per second
 
--- Steps per second measured in game, by race (UnitRace file name) and sex
--- (UnitSex: 2 male, 3 female).
+-- Steps per second measured in game at the normal speeds, by race (UnitRace
+-- file name) and sex (UnitSex: 2 male, 3 female). The game speeds up the
+-- walking and running animations with the movement speed, so the step
+-- length (speed / steps per second) stays the same with speed buffs.
 ns.CADENCE = {
     NightElf = {
         [2] = { walk = 2.00, run = 3.09 },   -- 30/11/2026
@@ -34,13 +36,18 @@ ns.CADENCE = {
         [2] = { walk = 2.01, run = 3.00 },   -- 30/11/2026
         [3] = { walk = 1.99, run = 2.99 },   -- 30/11/2026
     },
+    Tauren = {
+        -- Measured with the "Plains Running" racial at +2 to +4 % speed,
+        -- brought back to the normal speed.
+        [2] = { walk = 1.38, run = 2.21 },   -- 30/11/2026
+    },
     Scourge = {                              -- Undead
         [2] = { walk = 1.86, run = 3.34 },   -- 30/11/2026
         [3] = { walk = 2.00, run = 3.01 },   -- 30/11/2026
     },
 }
 -- Used until a race or sex is measured: the average of the measures above.
-ns.DEFAULT_CADENCE = { walk = 2.05, run = 3.04 }
+ns.DEFAULT_CADENCE = { walk = 1.99, run = 2.96 }
 
 ns.WALK_SPEED_MAX = 4        -- yards per second: slower than this is a walk
 ns.TICK = 0.25               -- seconds between two speed readings
