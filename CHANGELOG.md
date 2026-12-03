@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.0
+
+- New: today's walk drawn on the world map. When you open the map, a brass line shows the path you walked or ran in the zone shown, from a green dot (where you started) to a brass dot (where you stopped). Cities and zones also show on the map of the zone or continent around them.
+- A small Step by Step panel at the bottom left of the map gives the distance walked on that map; its arrows show the walks of the last 7 days.
+- Your position is saved only when you walk or run (and run back as a ghost), and only after you have really moved; straight lines keep only their two ends, so the saved file stays light. Mounts, flight paths, vehicles, flying forms and swimming cut the line, and nothing is saved in dungeons.
+- New setting "Draw my walk on the world map", and new commands: /steps trail (show or hide), /steps trail clear (erase everything), /steps trail clear today (erase today only).
+
 ## 1.2.2
 
 - The window now sits above the game's unit frames and other buttons, which no longer show through it.

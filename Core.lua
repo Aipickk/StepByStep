@@ -41,6 +41,7 @@ local DEFAULTS = {
     tooltip = true,
     rankScope = "world",
     rankMetric = "total",
+    showTrail = true,
 }
 
 local function InitDB()
@@ -353,6 +354,9 @@ function ns.Tick()
     local dt = lastTick and (now - lastTick) or 0
     lastTick = now
     if dt <= 0 or dt > 2 then
+        if ns.TrailBreak then
+            ns.TrailBreak()
+        end
         return -- first reading, or after a loading screen
     end
     if now - lastMapCheck > 2 then
@@ -364,6 +368,9 @@ function ns.Tick()
     if not ok or type(speed) ~= "number" or (issecretvalue and issecretvalue(speed)) then
         return
     end
+    if speed > ns.MAX_SPEED and ns.TrailBreak then
+        ns.TrailBreak()
+    end
     if speed <= 0 or speed > ns.MAX_SPEED then
         return
     end
@@ -372,6 +379,9 @@ function ns.Tick()
         return
     end
     ns.AddMovement(mode, speed * dt, dt)
+    if ns.TrailTick then
+        ns.TrailTick(mode)
+    end
     if now - lastCheck > 1 then
         lastCheck = now
         ns.CheckBadges()
@@ -507,6 +517,17 @@ SlashCmdList["STEPBYSTEP"] = function(msg)
     elseif cmd == "share" or cmd == "partage" or cmd == "partager" then
         ns.SetSharing(not (ns.db.share ~= false))
         ns.Print(ns.db.share and L["SHARE_ON"] or L["SHARE_OFF"])
+    elseif cmd == "trail" or cmd == "trace" or cmd == "tracé" then
+        if arg == "clear" or arg == "effacer" or arg == "efface" then
+            ns.ClearTrail(false)
+            ns.Print(L["TRAIL_CLEARED"])
+        elseif arg == "clear today" or arg == "effacer jour" or arg == "effacer aujourd'hui" then
+            ns.ClearTrail(true)
+            ns.Print(L["TRAIL_CLEARED_TODAY"])
+        else
+            ns.SetTrailShown(ns.db.showTrail == false)
+            ns.Print(ns.db.showTrail and L["TRAIL_ON"] or L["TRAIL_OFF"])
+        end
     elseif cmd == "help" or cmd == "aide" or cmd == "?" then
         ns.Print(L["HELP"])
     else

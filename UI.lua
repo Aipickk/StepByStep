@@ -24,6 +24,7 @@ ns.OPTIONS = {
         { "OPT_MILES", function() return ns.db.miles end, function(v) ns.db.miles = v; ns.Refresh() end },
         { "OPT_SHARE", function() return ns.db.share ~= false end, function(v) ns.SetSharing(v); ns.Refresh() end },
         { "OPT_TOOLTIP", function() return ns.db.tooltip ~= false end, function(v) ns.db.tooltip = v end },
+        { "OPT_TRAIL", function() return ns.db.showTrail ~= false end, function(v) ns.SetTrailShown(v) end },
     },
     steppers = {
         { "OPT_GOAL", function() return string.format(L["STEPS_N"], ns.Steps(ns.db.goal)) end,

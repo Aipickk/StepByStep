@@ -1,6 +1,6 @@
 # Step by Step
 
-**For World of Warcraft: Forever.** Step by Step counts your character's steps across Azeroth, with a daily goal, a 14-day history, badges for real-world distances, a ranking and your steps in your tooltip. Useless, so absolutely essential.
+**For World of Warcraft: Forever.** Step by Step counts your character's steps across Azeroth, with a daily goal, a 14-day history, badges for real-world distances, a ranking, your steps in your tooltip and your walk drawn on the world map. Useless, so absolutely essential.
 
 ## Features
 
@@ -11,12 +11,20 @@
 - **Badges tab**: 26 badges, from First Steps to Around the Equator, through the 5K, the half marathon, the marathon, crossing the English Channel by swimming, ghost runs, jumps and streaks. Each one shows your progress.
 - **Steps in the tooltip**: hover a player who has the addon to see their total steps and today's steps, as with Curator. Your own tooltip shows yours.
 - **Ranking tab**: your place among every player the addon knows (World) or among your Battle.net friends who use it, by all-time steps or today's steps.
+- **Walk on the world map**: open the map to see the path you walked or ran today in the zone shown, as a brass line from a green dot (start) to a brass dot (last point). A small panel at the bottom left gives the distance walked on that map, and its arrows show the last 7 days.
 - Metric (meters, kilometers) or imperial (yards, miles) units.
 - English and French.
 
 ## How steps are counted
 
 The game has no step data. Step by Step reads your character's speed four times a second and adds up the distance. The step length depends on your race and sex: it was measured on in-game videos, by counting the steps per second at the normal walking and running speeds (for example, a male orc makes about 1.9 steps per second when walking and 3 when running, so a walking step of about 1.2 m and a running step of about 2.1 m). Races not measured yet use the average of the measured ones. Speed bonuses (Tauren racial, Aspect of the Cheetah, Sprint, run speed enchants…) are taken into account on their own: the game plays the walking and running animations faster when you move faster, and the addon reads your real speed, so the steps go up with the bonus. Only movement on foot makes steps (walking, running, and running back as a ghost); swimming, mounts, flight paths, vehicles and flying forms are counted as distance. Movement in the air (jumps, falls) and teleports are left out. Steps are counted per character, and the history keeps 60 days.
+
+## Walk on the world map
+
+- Your position is read twice a second while you walk or run (and when you run back as a ghost). A point is saved only after you have moved about 7 meters, and points that carry on in a straight line replace each other, so a long road keeps only its two ends. A day of walking takes a few kilobytes in the saved file.
+- Mounts, flight paths, vehicles, flying forms and swimming cut the line; teleports and hearthstones start a new line. Nothing is saved where the game gives no position (dungeons and raids).
+- Each walk is saved with the map it was made on. City walks (Orgrimmar, Stormwind…) also show on the map of the zone around them, and zone walks on the continent map.
+- The walks of the last 7 days are kept. Turn the drawing off with "Draw my walk on the world map" in the settings or `/steps trail` (the walk is still saved), and erase it with `/steps trail clear` (everything) or `/steps trail clear today`.
 
 ## Ranking and tooltip
 
@@ -40,12 +48,14 @@ Addons can't reach the Internet, so there is no website behind the ranking: the 
 - `/steps minimap`: show or hide the minimap button
 - `/steps ranking`: open the ranking
 - `/steps share`: share your steps with other players or not
+- `/steps trail`: show or hide your walk on the world map
+- `/steps trail clear`: erase every walk drawn on the map (`/steps trail clear today`: today's only)
 - `/steps help`: list the commands
 
 ## Minimap button and settings
 
 - A button sits around the minimap: left click opens or closes the window, right click opens the settings, and you can drag it around the minimap.
-- Step by Step has its own page in the game menu: Options > AddOns > Step by Step, with the pocket counter, the banner, the chat line, the sound, the units, sharing, the tooltip line and the daily goal.
+- Step by Step has its own page in the game menu: Options > AddOns > Step by Step, with the pocket counter, the banner, the chat line, the sound, the units, sharing, the tooltip line, the walk on the world map and the daily goal.
 
 ## Fonts
 
@@ -55,7 +65,7 @@ The window uses Cinzel and Inter, under the SIL Open Font License (license files
 
 # Pas à pas
 
-**Pour World of Warcraft: Forever.** Pas à pas compte les pas de ton personnage dans tout Azeroth, avec un objectif du jour, un historique de 14 jours, des badges pour des distances du monde réel, un classement et tes pas dans ton infobulle. Inutile, donc indispensable.
+**Pour World of Warcraft: Forever.** Pas à pas compte les pas de ton personnage dans tout Azeroth, avec un objectif du jour, un historique de 14 jours, des badges pour des distances du monde réel, un classement, tes pas dans ton infobulle et ta marche tracée sur la carte du monde. Inutile, donc indispensable.
 
 ## Fonctions
 
@@ -66,12 +76,20 @@ The window uses Cinzel and Inter, under the SIL Open Font License (license files
 - **Onglet Badges** : 26 badges, des Premiers pas au Tour de l'équateur, en passant par le 5 km, le semi-marathon, le marathon, la traversée de la Manche à la nage, les courses en fantôme, les sauts et les séries. Chacun montre ta progression.
 - **Pas dans l'infobulle** : survole un joueur qui a l'addon pour voir son total de pas et ses pas du jour, comme avec Curator. Ta propre infobulle montre les tiens.
 - **Onglet Classement** : ta place parmi tous les joueurs que l'addon connaît (Monde) ou parmi tes amis Battle.net qui l'utilisent, en pas depuis le début ou en pas du jour.
+- **Marche sur la carte du monde** : ouvre la carte pour voir le chemin que tu as parcouru en marchant ou en courant aujourd'hui dans la zone affichée, sous forme d'une ligne dorée, d'un point vert (départ) à un point doré (dernier point). Un petit panneau en bas à gauche donne la distance parcourue sur cette carte, et ses flèches montrent les 7 derniers jours.
 - Unités métriques (mètres, kilomètres) ou impériales (yards, miles).
 - Français et anglais.
 
 ## Comment les pas sont comptés
 
 Le jeu ne connaît pas les pas. Pas à pas lit la vitesse de ton personnage quatre fois par seconde et additionne la distance. La longueur du pas dépend de ta race et de ton sexe : elle a été mesurée sur des vidéos en jeu, en comptant les pas par seconde aux vitesses normales de marche et de course (par exemple, un orc fait environ 1,9 pas par seconde en marchant et 3 en courant, soit un pas de marche d'environ 1,2 m et un pas de course d'environ 2,1 m). Les races pas encore mesurées utilisent la moyenne des races mesurées. Les bonus de vitesse (racial des Taurens, Aspect du guépard, Sprint, enchantements de vitesse…) sont pris en compte tout seuls : le jeu accélère les animations de marche et de course quand tu vas plus vite, et l'addon lit ta vraie vitesse, donc le nombre de pas augmente avec le bonus. Seuls les déplacements à pied font des pas (marche, course et retour en fantôme) ; la nage, les montures, les trajets aériens, les véhicules et les formes de vol comptent comme distance. Les mouvements en l'air (sauts, chutes) et les téléportations ne comptent pas. Les pas sont comptés par personnage, et l'historique garde 60 jours.
+
+## Marche sur la carte du monde
+
+- Ta position est lue deux fois par seconde quand tu marches ou que tu cours (et quand tu reviens en fantôme). Un point n'est enregistré qu'après environ 7 mètres de déplacement, et les points qui continuent en ligne droite se remplacent, donc une longue route ne garde que ses deux bouts. Une journée de marche prend quelques kilo-octets dans le fichier de sauvegarde.
+- Les montures, les trajets aériens, les véhicules, les formes de vol et la nage coupent la ligne ; les téléportations et les pierres de foyer commencent une nouvelle ligne. Rien n'est enregistré là où le jeu ne donne pas la position (donjons et raids).
+- Chaque marche est enregistrée avec la carte où elle a été faite. Les marches en ville (Orgrimmar, Hurlevent…) s'affichent aussi sur la carte de la zone autour, et celles d'une zone sur la carte du continent.
+- Les marches des 7 derniers jours sont gardées. Cache le tracé avec « Tracer ma marche sur la carte du monde » dans les réglages ou `/pas tracé` (la marche reste enregistrée), et efface-le avec `/pas tracé effacer` (tout) ou `/pas tracé effacer jour`.
 
 ## Classement et infobulle
 
@@ -95,12 +113,14 @@ Un addon n'a pas accès à Internet, donc il n'y a pas de site derrière le clas
 - `/pas minicarte` : afficher ou cacher le bouton de la minicarte
 - `/pas classement` : ouvrir le classement
 - `/pas partage` : partager tes pas avec les autres joueurs ou non
+- `/pas tracé` : afficher ou cacher ta marche sur la carte du monde
+- `/pas tracé effacer` : effacer toutes les marches tracées sur la carte (`/pas tracé effacer jour` : seulement celle du jour)
 - `/pas aide` : liste des commandes
 
 ## Bouton de la minicarte et réglages
 
 - Un bouton se trouve autour de la minicarte : clic gauche pour ouvrir ou fermer la fenêtre, clic droit pour les réglages, et tu peux le faire glisser autour de la minicarte.
-- Pas à pas a sa propre page dans le menu du jeu : Options > AddOns > Pas à pas, avec le compteur de poche, la bannière, la ligne dans la discussion, le son, les unités, le partage, la ligne de l'infobulle et l'objectif du jour.
+- Pas à pas a sa propre page dans le menu du jeu : Options > AddOns > Pas à pas, avec le compteur de poche, la bannière, la ligne dans la discussion, le son, les unités, le partage, la ligne de l'infobulle, la marche sur la carte du monde et l'objectif du jour.
 
 ## Polices
 
