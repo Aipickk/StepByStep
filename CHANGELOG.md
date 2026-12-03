@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0
+
+- New: today's walk drawn on the minimap, as a brass line around you. It follows the zoom, indoors and outdoors, the rotating minimap and square minimaps, and joins the stretches walked on every map of the continent. New setting "Draw today's walk on the minimap" and new command /steps trail minimap.
+- New: heat map of the places you walk the most, every day together. The flame button of the panel at the bottom left of the world map (or /steps heat) switches between the walk of the day and the heat map; the more you walked somewhere, the brighter it glows. The walks of the last 7 days are added to it the first time. /steps heat clear erases it.
+- New: six Explorer badges for the number of zones you walked through (5, 10, 20, 30, 40 and 50 zones, 200 steps in each). The History tab shows how many zones you have explored, and /steps zones writes it in the chat.
+
 ## 1.3.0
 
 - New: today's walk drawn on the world map. When you open the map, a brass line shows the path you walked or ran in the zone shown, from a green dot (where you started) to a brass dot (where you stopped). Cities and zones also show on the map of the zone or continent around them.

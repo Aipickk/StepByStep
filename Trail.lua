@@ -94,6 +94,7 @@ local function MapSize(mapID)
     end
     return size[1], size[2]
 end
+ns.MapSize = MapSize
 
 local function Encode(x, y)
     local ix = math.max(0, math.min(9999, math.floor(x * 10000 + 0.5)))
@@ -138,6 +139,7 @@ local function PlayerPosition()
     end
     return mapID, x, y
 end
+ns.PlayerPosition = PlayerPosition
 
 local function Distance(ax, ay, bx, by)
     local dx, dy = bx - ax, by - ay
@@ -194,6 +196,9 @@ local function Record()
         local d = Distance(rec.bx, rec.by, px, py)
         local s = entry[rec.seg]
         entry.y = (entry.y or 0) + d
+        if ns.HeatSegment then
+            ns.HeatSegment(mapID, rec.bx / w, rec.by / h, x, y, d)
+        end
         if rec.ax and Straight(rec.ax, rec.ay, rec.bx, rec.by, px, py)
             and Distance(rec.ax, rec.ay, px, py) <= MERGE_LIMIT then
             -- Still going straight: move the last point forward.
@@ -270,6 +275,7 @@ end
 local overlay, panel
 local lines, dots = {}, {}
 local dayOffset = 0          -- 0 = today, 1 = yesterday...
+ns.TrailDBGet = TrailDB
 local drawnVersion, drawnKey = -1, nil
 
 local function IsAncestor(childID, mapID)
@@ -304,6 +310,13 @@ local function Projector(fromID, toID)
     return function(x, y)
         return minX + x * (maxX - minX), minY + y * (maxY - minY)
     end
+end
+ns.Projector = Projector
+
+-- What the world map shows: "trail" (walk of one day) or "heat" (the
+-- places walked the most, every day together).
+local function HeatMode()
+    return ns.db.mapMode == "heat" and ns.DrawHeat ~= nil
 end
 
 -- Stretches of one day that can be drawn on "mapID": a list of
@@ -382,26 +395,43 @@ local function UpdatePanel(mapID, yards)
     if not panel then
         return
     end
-    -- Days that have something to show on this map.
-    local any = false
-    for i = 0, ns.TRAIL_DAYS - 1 do
-        if DayParts(ns.DayKey(i), mapID) then
-            any = true
-            break
+    -- Something to show on this map: a walk in the last days, or heat.
+    local any = mapID and ns.HeatOnMap and ns.HeatOnMap(mapID) or false
+    if mapID and not any then
+        for i = 0, ns.TRAIL_DAYS - 1 do
+            if DayParts(ns.DayKey(i), mapID) then
+                any = true
+                break
+            end
         end
     end
     if not any or ns.db.showTrail == false then
         panel:Hide()
         return
     end
-    panel.day:SetText(DayLabel(dayOffset))
-    if yards and yards > 0 then
-        panel.info:SetText(string.format(L["TRAIL_HERE"], ns.Distance(yards)))
+    local heat = HeatMode()
+    if heat then
+        panel.day:SetText(L["HEAT_TITLE"])
+        if yards and yards > 0 then
+            panel.info:SetText(string.format(L["HEAT_HERE"], ns.Distance(yards)))
+        else
+            panel.info:SetText(L["HEAT_NONE"])
+        end
     else
-        panel.info:SetText(L["TRAIL_NONE"])
+        panel.day:SetText(DayLabel(dayOffset))
+        if yards and yards > 0 then
+            panel.info:SetText(string.format(L["TRAIL_HERE"], ns.Distance(yards)))
+        else
+            panel.info:SetText(L["TRAIL_NONE"])
+        end
     end
+    panel.prev:SetShown(not heat)
+    panel.next:SetShown(not heat)
     panel.prev:SetEnabled(dayOffset < ns.TRAIL_DAYS - 1)
     panel.next:SetEnabled(dayOffset > 0)
+    if panel.mode then
+        panel.mode.Refresh()
+    end
     panel:Show()
 end
 
@@ -413,7 +443,13 @@ local function Draw()
     local w, h = overlay:GetWidth(), overlay:GetHeight()
     local count, dotCount = 0, 0
     local yards
-    if mapID and w and h and w > 0 and h > 0 and ns.db.showTrail ~= false then
+    local heat = HeatMode()
+    if ns.HideHeat and not (heat and ns.db.showTrail ~= false) then
+        ns.HideHeat()
+    end
+    if heat and mapID and w and h and w > 0 and h > 0 and ns.db.showTrail ~= false then
+        yards = ns.DrawHeat(overlay, mapID, w, h)
+    elseif mapID and w and h and w > 0 and h > 0 and ns.db.showTrail ~= false then
         local parts, total, points = DayParts(ns.DayKey(dayOffset), mapID)
         yards = total
         if parts then
@@ -483,7 +519,7 @@ function ns.RefreshTrailMap(force)
     if not overlay or not overlay:IsVisible() then
         return
     end
-    local key = tostring(ShownMap()) .. ":" .. dayOffset
+    local key = tostring(ShownMap()) .. ":" .. dayOffset .. ":" .. tostring(ns.db.mapMode)
     if not force and drawnVersion == ns.trailVersion and drawnKey == key then
         return
     end
@@ -492,6 +528,9 @@ function ns.RefreshTrailMap(force)
     if not ok then
         HideFrom(lines, 1)
         HideFrom(dots, 1)
+        if ns.HideHeat then
+            pcall(ns.HideHeat)
+        end
         if panel then
             panel:Hide()
         end
@@ -511,7 +550,7 @@ end
 
 local function CreatePanel(container)
     local p = CreateFrame("Frame", nil, container, "BackdropTemplate")
-    p:SetSize(230, 40)
+    p:SetSize(262, 40)
     p:SetPoint("BOTTOMLEFT", container, "BOTTOMLEFT", 10, 10)
     p:SetFrameLevel((container:GetFrameLevel() or 1) + 20)
     p:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = 1 })
@@ -529,17 +568,58 @@ local function CreatePanel(container)
     p.next:SetPoint("RIGHT", -4, 0)
     p.prev:SetPoint("RIGHT", p.next, "LEFT", 0, 0)
 
+    -- Switch between the walk of one day and the heat map.
+    local mode = CreateFrame("Button", nil, p, "BackdropTemplate")
+    mode:SetSize(24, 24)
+    mode:SetPoint("RIGHT", -42, 0)
+    mode:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = 1 })
+    mode.icon = mode:CreateTexture(nil, "ARTWORK")
+    mode.icon:SetPoint("TOPLEFT", 2, -2)
+    mode.icon:SetPoint("BOTTOMRIGHT", -2, 2)
+    mode.icon:SetTexture("Interface\\Icons\\Spell_Fire_Fire")
+    mode.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    mode:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+    function mode.Refresh()
+        local on = HeatMode()
+        mode:SetBackdropColor(0.039, 0.078, 0.133, 1)
+        if on then
+            mode:SetBackdropBorderColor(GOLD[1], GOLD[2], GOLD[3], 1)
+            mode.icon:SetDesaturated(false)
+            mode.icon:SetAlpha(1)
+        else
+            mode:SetBackdropBorderColor(0.18, 0.259, 0.384, 1)
+            mode.icon:SetDesaturated(true)
+            mode.icon:SetAlpha(0.75)
+        end
+    end
+    mode:SetScript("OnClick", function(self)
+        ns.SetMapMode(HeatMode() and "trail" or "heat")
+        if self:IsMouseOver() and self:GetScript("OnEnter") then
+            self:GetScript("OnEnter")(self)
+        end
+    end)
+    mode:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOP")
+        GameTooltip:SetText(HeatMode() and L["HEAT_BUTTON_OFF"] or L["HEAT_BUTTON_ON"], 1, 1, 1)
+        GameTooltip:AddLine(L["HEAT_TIP"], GOLD[1], GOLD[2], GOLD[3], true)
+        GameTooltip:Show()
+    end)
+    mode:SetScript("OnLeave", function()
+        GameTooltip:Hide()
+    end)
+    p.mode = mode
+
     p.day = p:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     if ns.ThemeFont then ns.ThemeFont(p.day, "GameFontNormalSmall") end
     p.day:SetPoint("TOPLEFT", logo, "TOPRIGHT", 7, 1)
-    p.day:SetPoint("RIGHT", p.prev, "LEFT", -4, 0)
+    p.day:SetPoint("RIGHT", mode, "LEFT", -4, 0)
     p.day:SetJustifyH("LEFT")
     p.day:SetTextColor(GOLD[1], GOLD[2], GOLD[3])
 
     p.info = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
     if ns.ThemeFont then ns.ThemeFont(p.info, "GameFontHighlightSmall") end
     p.info:SetPoint("BOTTOMLEFT", logo, "BOTTOMRIGHT", 7, -1)
-    p.info:SetPoint("RIGHT", p.prev, "LEFT", -4, 0)
+    p.info:SetPoint("RIGHT", mode, "LEFT", -4, 0)
     p.info:SetJustifyH("LEFT")
 
     p.prev:SetScript("OnClick", function()
@@ -553,7 +633,7 @@ local function CreatePanel(container)
     p:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_TOP")
         GameTooltip:SetText(L["TITLE"], 1, 1, 1)
-        GameTooltip:AddLine(L["TRAIL_TIP"], GOLD[1], GOLD[2], GOLD[3], true)
+        GameTooltip:AddLine(HeatMode() and L["HEAT_TIP"] or L["TRAIL_TIP"], GOLD[1], GOLD[2], GOLD[3], true)
         GameTooltip:Show()
     end)
     p:SetScript("OnLeave", function()
@@ -621,6 +701,11 @@ end
 
 function ns.SetTrailShown(show)
     ns.db.showTrail = show and true or false
+    ns.RefreshTrailMap(true)
+end
+
+function ns.SetMapMode(mode)
+    ns.db.mapMode = (mode == "heat") and "heat" or "trail"
     ns.RefreshTrailMap(true)
 end
 

@@ -25,6 +25,7 @@ ns.OPTIONS = {
         { "OPT_SHARE", function() return ns.db.share ~= false end, function(v) ns.SetSharing(v); ns.Refresh() end },
         { "OPT_TOOLTIP", function() return ns.db.tooltip ~= false end, function(v) ns.db.tooltip = v end },
         { "OPT_TRAIL", function() return ns.db.showTrail ~= false end, function(v) ns.SetTrailShown(v) end },
+        { "OPT_MINITRAIL", function() return ns.db.showMinimapTrail ~= false end, function(v) ns.SetMinimapTrailShown(v) end },
     },
     steppers = {
         { "OPT_GOAL", function() return string.format(L["STEPS_N"], ns.Steps(ns.db.goal)) end,
@@ -760,6 +761,7 @@ local function RefreshHistoryPage(page)
     SetLine(l[6], string.format(L["ACCOUNT_TOTAL"], chars), string.format(L["STEPS_N"], ns.Steps(accountSteps))
         .. ", " .. ns.Distance(accountFoot))
 
+    page.zonesTitle:SetText(L["ZONES_TITLE"] .. "  ·  " .. string.format(L["ZONES_EXPLORED"], ns.ZonesExplored()))
     local list = {}
     for mapID, steps in pairs(ns.char.zones) do
         list[#list + 1] = { id = mapID, steps = steps }
@@ -855,8 +857,13 @@ local function RefreshBadgesPage(page)
             row.icon:SetDesaturated(true)
             row.icon:SetAlpha(0.6)
             row.name:SetTextColor(unpack(C.text))
-            local ratio = math.min(1, ns.BadgeProgress(badge) / badge.value)
-            row.state:SetText(math.floor(ratio * 100) .. " %")
+            local progress = ns.BadgeProgress(badge)
+            local ratio = math.min(1, progress / badge.value)
+            if badge.kind == "zones" then
+                row.state:SetText(math.min(progress, badge.value) .. " / " .. badge.value)
+            else
+                row.state:SetText(math.floor(ratio * 100) .. " %")
+            end
             row.state:SetTextColor(unpack(C.muted))
             row.bar:SetValue(ratio)
             row.bar:Show()

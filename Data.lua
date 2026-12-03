@@ -69,6 +69,7 @@ ns.TICK = 0.25               -- seconds between two speed readings
 ns.MAX_SPEED = 100           -- yards per second: faster readings are ignored (teleports)
 ns.HISTORY_DAYS = 60         -- days kept in the history
 ns.DEFAULT_GOAL = 10000
+ns.ZONE_MIN_STEPS = 200      -- steps on foot for a zone to count as explored
 
 -- Ways of moving. Only "walk", "run" and "ghost" make steps.
 ns.MODES = { "walk", "run", "ghost", "swim", "mount", "taxi", "other" }
@@ -79,7 +80,8 @@ ns.STEP_MODES = { walk = true, run = true, ghost = true }
 --
 -- kind: "steps" (steps on foot), "foot" / "swim" / "ghost" / "mount" /
 -- "taxi" (meters), "jumps", "goalDays" (days the daily goal was reached),
--- "streak" (days in a row). Real-world distances are in meters.
+-- "streak" (days in a row), "zones" (zones explored on foot).
+-- Real-world distances are in meters.
 ----------------------------------------------------------------------
 
 local I = "Interface\\Icons\\"
@@ -97,6 +99,12 @@ ns.BADGES = {
     { key = "ultra",       kind = "foot",     value = 100000,     icon = I .. "Ability_Druid_Dash" },
     { key = "foot1000",    kind = "foot",     value = 1000000,    icon = I .. "INV_Misc_Map_01" },
     { key = "equator",     kind = "foot",     value = 40075000,   icon = I .. "INV_Misc_Spyglass_03" },
+    { key = "zones5",      kind = "zones",    value = 5,          icon = I .. "INV_Scroll_03" },
+    { key = "zones10",     kind = "zones",    value = 10,         icon = I .. "Ability_Hunter_Pathfinding" },
+    { key = "zones20",     kind = "zones",    value = 20,         icon = I .. "INV_Misc_Spyglass_02" },
+    { key = "zones30",     kind = "zones",    value = 30,         icon = I .. "Spell_Nature_FarSight" },
+    { key = "zones40",     kind = "zones",    value = 40,         icon = I .. "INV_Misc_Map_01" },
+    { key = "zones50",     kind = "zones",    value = 50,         icon = I .. "INV_Misc_Book_09" },
     { key = "swim1k",      kind = "swim",     value = 1000,       icon = I .. "Spell_Frost_WindWalkOn" },
     { key = "channel",     kind = "swim",     value = 33000,      icon = I .. "Spell_Frost_WindWalkOn" },
     { key = "ghost1k",     kind = "ghost",    value = 1000,       icon = I .. "INV_Misc_Bone_HumanSkull_01" },

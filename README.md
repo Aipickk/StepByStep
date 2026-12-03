@@ -1,6 +1,6 @@
 # Step by Step
 
-**For World of Warcraft: Forever.** Step by Step counts your character's steps across Azeroth, with a daily goal, a 14-day history, badges for real-world distances, a ranking, your steps in your tooltip and your walk drawn on the world map. Useless, so absolutely essential.
+**For World of Warcraft: Forever.** Step by Step counts your character's steps across Azeroth, with a daily goal, a 14-day history, badges for real-world distances, a ranking, your steps in your tooltip, your walk drawn on the world map and the minimap, and a heat map of the places you walk the most. Useless, so absolutely essential.
 
 ## Features
 
@@ -8,10 +8,12 @@
 - **Daily goal** (10,000 steps by default, from 1,000 to 50,000 in the settings): a progress bar, a banner, a chat line and a sound when you reach it, and your streak of days in a row.
 - **Today tab**: steps, distance and time on foot, walking and running, ghost runs, jumps, and the distance swum, ridden, flown on flight paths or covered in vehicles and flying forms. Plus this session's numbers.
 - **History tab**: a chart of your last 14 days with the goal line, your best day, the 7-day average, the days with the goal reached, your character's totals, all your characters together, and the zones where you walked the most.
-- **Badges tab**: 26 badges, from First Steps to Around the Equator, through the 5K, the half marathon, the marathon, crossing the English Channel by swimming, ghost runs, jumps and streaks. Each one shows your progress.
+- **Badges tab**: 32 badges, from First Steps to Around the Equator, through the 5K, the half marathon, the marathon, crossing the English Channel by swimming, ghost runs, jumps, streaks, and the Explorer badges for the number of zones you walked through (5, 10, 20, 30, 40 and 50 zones). Each one shows your progress.
 - **Steps in the tooltip**: hover a player who has the addon to see their total steps and today's steps, as with Curator. Your own tooltip shows yours.
 - **Ranking tab**: your place among every player the addon knows (World) or among your Battle.net friends who use it, by all-time steps or today's steps.
 - **Walk on the world map**: open the map to see the path you walked or ran today in the zone shown, as a brass line from a green dot (start) to a brass dot (last point). A small panel at the bottom left gives the distance walked on that map, and its arrows show the last 7 days.
+- **Heat map**: the flame button of that panel switches the world map to the places you walk the most, every day together. The more you walked somewhere, the brighter it glows, from night blue to green, brass and light.
+- **Walk on the minimap**: today's walk is also drawn around you on the minimap, as a brass line. It follows the zoom, indoors and outdoors, the rotating minimap and square minimaps.
 - Metric (meters, kilometers) or imperial (yards, miles) units.
 - English and French.
 
@@ -25,6 +27,18 @@ The game has no step data. Step by Step reads your character's speed four times 
 - Mounts, flight paths, vehicles, flying forms and swimming cut the line; teleports and hearthstones start a new line. Nothing is saved where the game gives no position (dungeons and raids).
 - Each walk is saved with the map it was made on. City walks (Orgrimmar, Stormwind…) also show on the map of the zone around them, and zone walks on the continent map.
 - The walks of the last 7 days are kept. Turn the drawing off with "Draw my walk on the world map" in the settings or `/steps trail` (the walk is still saved), and erase it with `/steps trail clear` (everything) or `/steps trail clear today`.
+- The minimap shows today's walk only, with the stretches walked on every map of the continent you are on. Turn it off with "Draw today's walk on the minimap" in the settings or `/steps trail minimap`.
+
+## Heat map
+
+- Each zone map is cut into a grid of 100 x 100 squares (about 30 meters each). Every time a point of your walk is saved, the distance walked is added to the squares it crosses. Nothing is ever thrown away, so the heat map grows with every walk.
+- When you first start 1.4.0, the walks of the last 7 days already saved are added to it, so it is not empty.
+- Click the flame button of the panel at the bottom left of the world map, or type `/steps heat`, to switch between the walk of the day and the heat map. `/steps heat clear` erases it.
+
+## Explorer badges
+
+- A zone counts as explored once you have taken 200 steps on foot there. A cave, a building or a dungeon counts for the zone it is in.
+- Six badges: Curious Traveler (5 zones), Pathfinder (10), Explorer (20), Seasoned Explorer (30), Cartographer (40) and World Walker (50). The Badges tab shows how many zones you have explored, and the History tab shows the count next to the zones where you walked the most. `/steps zones` writes it in the chat.
 
 ## Ranking and tooltip
 
@@ -50,6 +64,9 @@ Addons can't reach the Internet, so there is no website behind the ranking: the 
 - `/steps share`: share your steps with other players or not
 - `/steps trail`: show or hide your walk on the world map
 - `/steps trail clear`: erase every walk drawn on the map (`/steps trail clear today`: today's only)
+- `/steps trail minimap`: show or hide today's walk on the minimap
+- `/steps heat`: switch the world map between the walk of the day and the heat map (`/steps heat clear`: erase the heat map)
+- `/steps zones`: zones explored on foot
 - `/steps help`: list the commands
 
 ## Minimap button and settings
@@ -65,7 +82,7 @@ The window uses Cinzel and Inter, under the SIL Open Font License (license files
 
 # Pas à pas
 
-**Pour World of Warcraft: Forever.** Pas à pas compte les pas de ton personnage dans tout Azeroth, avec un objectif du jour, un historique de 14 jours, des badges pour des distances du monde réel, un classement, tes pas dans ton infobulle et ta marche tracée sur la carte du monde. Inutile, donc indispensable.
+**Pour World of Warcraft: Forever.** Pas à pas compte les pas de ton personnage dans tout Azeroth, avec un objectif du jour, un historique de 14 jours, des badges pour des distances du monde réel, un classement, tes pas dans ton infobulle, ta marche tracée sur la carte du monde et la minicarte, et une carte de chaleur des endroits où tu marches le plus. Inutile, donc indispensable.
 
 ## Fonctions
 
@@ -73,10 +90,12 @@ The window uses Cinzel and Inter, under the SIL Open Font License (license files
 - **Objectif du jour** (10 000 pas par défaut, de 1 000 à 50 000 dans les réglages) : une barre de progression, une bannière, une ligne dans la discussion et un son quand tu l'atteins, et ta série de jours de suite.
 - **Onglet Aujourd'hui** : pas, distance et temps à pied, marche et course, courses en fantôme, sauts, et la distance à la nage, sur une monture, en trajet aérien ou en véhicule et forme de vol. Plus les chiffres de la session.
 - **Onglet Historique** : un graphique de tes 14 derniers jours avec la ligne de l'objectif, ton meilleur jour, la moyenne sur 7 jours, les jours où l'objectif est atteint, les totaux de ton personnage, tous tes personnages ensemble, et les zones où tu as le plus marché.
-- **Onglet Badges** : 26 badges, des Premiers pas au Tour de l'équateur, en passant par le 5 km, le semi-marathon, le marathon, la traversée de la Manche à la nage, les courses en fantôme, les sauts et les séries. Chacun montre ta progression.
+- **Onglet Badges** : 32 badges, des Premiers pas au Tour de l'équateur, en passant par le 5 km, le semi-marathon, le marathon, la traversée de la Manche à la nage, les courses en fantôme, les sauts, les séries, et les badges Explorateur pour le nombre de zones parcourues (5, 10, 20, 30, 40 et 50 zones). Chacun montre ta progression.
 - **Pas dans l'infobulle** : survole un joueur qui a l'addon pour voir son total de pas et ses pas du jour, comme avec Curator. Ta propre infobulle montre les tiens.
 - **Onglet Classement** : ta place parmi tous les joueurs que l'addon connaît (Monde) ou parmi tes amis Battle.net qui l'utilisent, en pas depuis le début ou en pas du jour.
 - **Marche sur la carte du monde** : ouvre la carte pour voir le chemin que tu as parcouru en marchant ou en courant aujourd'hui dans la zone affichée, sous forme d'une ligne dorée, d'un point vert (départ) à un point doré (dernier point). Un petit panneau en bas à gauche donne la distance parcourue sur cette carte, et ses flèches montrent les 7 derniers jours.
+- **Carte de chaleur** : le bouton flamme de ce panneau fait passer la carte du monde aux endroits où tu marches le plus, tous jours confondus. Plus tu as marché quelque part, plus ça brille, du bleu nuit au vert, au doré puis à la lumière.
+- **Marche sur la minicarte** : ta marche du jour est aussi tracée autour de toi sur la minicarte, en ligne dorée. Elle suit le zoom, l'intérieur et l'extérieur, la minicarte qui tourne et les minicartes carrées.
 - Unités métriques (mètres, kilomètres) ou impériales (yards, miles).
 - Français et anglais.
 
@@ -90,6 +109,18 @@ Le jeu ne connaît pas les pas. Pas à pas lit la vitesse de ton personnage quat
 - Les montures, les trajets aériens, les véhicules, les formes de vol et la nage coupent la ligne ; les téléportations et les pierres de foyer commencent une nouvelle ligne. Rien n'est enregistré là où le jeu ne donne pas la position (donjons et raids).
 - Chaque marche est enregistrée avec la carte où elle a été faite. Les marches en ville (Orgrimmar, Hurlevent…) s'affichent aussi sur la carte de la zone autour, et celles d'une zone sur la carte du continent.
 - Les marches des 7 derniers jours sont gardées. Cache le tracé avec « Tracer ma marche sur la carte du monde » dans les réglages ou `/pas tracé` (la marche reste enregistrée), et efface-le avec `/pas tracé effacer` (tout) ou `/pas tracé effacer jour`.
+- La minicarte montre seulement la marche du jour, avec les morceaux parcourus sur toutes les cartes du continent où tu es. Cache-la avec « Tracer ma marche du jour sur la minicarte » dans les réglages ou `/pas tracé minicarte`.
+
+## Carte de chaleur
+
+- Chaque carte de zone est découpée en une grille de 100 x 100 cases (environ 30 mètres chacune). Chaque fois qu'un point de ta marche est enregistré, la distance parcourue s'ajoute aux cases traversées. Rien n'est jamais effacé tout seul, donc la carte de chaleur grandit à chaque marche.
+- Au premier lancement de la 1.4.0, les marches des 7 derniers jours déjà enregistrées y sont ajoutées, pour qu'elle ne soit pas vide.
+- Clique sur le bouton flamme du panneau en bas à gauche de la carte du monde, ou tape `/pas chaleur`, pour passer de la marche du jour à la carte de chaleur. `/pas chaleur effacer` l'efface.
+
+## Badges Explorateur
+
+- Une zone compte comme explorée dès que tu y as fait 200 pas à pied. Une grotte, un bâtiment ou un donjon compte pour la zone où il se trouve.
+- Six badges : Voyageur curieux (5 zones), Éclaireur (10), Explorateur (20), Explorateur chevronné (30), Cartographe (40) et Arpenteur du monde (50). L'onglet Badges montre combien de zones tu as explorées, et l'onglet Historique affiche le nombre à côté des zones où tu as le plus marché. `/pas zones` l'écrit dans la discussion.
 
 ## Classement et infobulle
 
@@ -115,6 +146,9 @@ Un addon n'a pas accès à Internet, donc il n'y a pas de site derrière le clas
 - `/pas partage` : partager tes pas avec les autres joueurs ou non
 - `/pas tracé` : afficher ou cacher ta marche sur la carte du monde
 - `/pas tracé effacer` : effacer toutes les marches tracées sur la carte (`/pas tracé effacer jour` : seulement celle du jour)
+- `/pas tracé minicarte` : afficher ou cacher la marche du jour sur la minicarte
+- `/pas chaleur` : passer la carte du monde de la marche du jour à la carte de chaleur (`/pas chaleur effacer` : effacer la carte de chaleur)
+- `/pas zones` : zones explorées à pied
 - `/pas aide` : liste des commandes
 
 ## Bouton de la minicarte et réglages

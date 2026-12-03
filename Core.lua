@@ -42,6 +42,8 @@ local DEFAULTS = {
     rankScope = "world",
     rankMetric = "total",
     showTrail = true,
+    showMinimapTrail = true,
+    mapMode = "trail",
 }
 
 local function InitDB()
@@ -213,9 +215,82 @@ function ns.BadgeProgress(badge)
         return ns.char.goalDays
     elseif kind == "streak" then
         return ns.Streak()
+    elseif kind == "zones" then
+        return ns.ZonesExplored()
     else
         return (total[kind] or 0) * ns.METERS_PER_YARD
     end
+end
+
+----------------------------------------------------------------------
+-- Zones explored on foot
+--
+-- ns.char.zones keeps the steps taken on each map. A cave, a building
+-- or a dungeon counts for the zone it is in. A zone counts as explored
+-- once ns.ZONE_MIN_STEPS steps have been taken there.
+----------------------------------------------------------------------
+
+local zoneOf = {}
+
+local function ZoneOf(mapID)
+    local found = zoneOf[mapID]
+    if found ~= nil then
+        return found or nil
+    end
+    found = false
+    local id, guard = mapID, 0
+    while id and id ~= 0 and guard < 10 do
+        local ok, info = pcall(C_Map.GetMapInfo, id)
+        if not ok or type(info) ~= "table" then
+            break
+        end
+        local kind = info.mapType
+        if kind == 3 then
+            found = id
+            break
+        elseif type(kind) == "number" and kind < 3 then
+            break -- a continent or the world: not a zone
+        end
+        if not info.parentMapID or info.parentMapID == 0 then
+            found = id -- a dungeon or a map with no zone above it
+            break
+        end
+        id = info.parentMapID
+        guard = guard + 1
+    end
+    zoneOf[mapID] = found
+    return found or nil
+end
+
+local explored, exploredTime = {}, -100
+
+-- Steps on foot in each zone: { [zone map] = steps }.
+function ns.ZoneSteps()
+    local now = GetTime()
+    if now - exploredTime < 5 then
+        return explored
+    end
+    exploredTime = now
+    explored = {}
+    if C_Map and C_Map.GetMapInfo then
+        for mapID, steps in pairs(ns.char.zones) do
+            local zone = ZoneOf(mapID)
+            if zone then
+                explored[zone] = (explored[zone] or 0) + steps
+            end
+        end
+    end
+    return explored
+end
+
+function ns.ZonesExplored()
+    local count = 0
+    for _, steps in pairs(ns.ZoneSteps()) do
+        if steps >= ns.ZONE_MIN_STEPS then
+            count = count + 1
+        end
+    end
+    return count
 end
 
 function ns.BadgeName(badge)
@@ -232,6 +307,8 @@ function ns.BadgeGoalText(badge)
         return string.format(L["GOAL_DAYS"], badge.value)
     elseif kind == "streak" then
         return string.format(L["GOAL_STREAK"], badge.value)
+    elseif kind == "zones" then
+        return string.format(L["GOAL_ZONES"], badge.value, ns.Steps(ns.ZONE_MIN_STEPS))
     end
     return string.format(L["GOAL_" .. kind:upper()], ns.MetersText(badge.value))
 end
@@ -524,10 +601,27 @@ SlashCmdList["STEPBYSTEP"] = function(msg)
         elseif arg == "clear today" or arg == "effacer jour" or arg == "effacer aujourd'hui" then
             ns.ClearTrail(true)
             ns.Print(L["TRAIL_CLEARED_TODAY"])
+        elseif arg == "minimap" or arg == "minicarte" then
+            ns.SetMinimapTrailShown(ns.db.showMinimapTrail == false)
+            ns.Print(ns.db.showMinimapTrail and L["MINITRAIL_ON"] or L["MINITRAIL_OFF"])
         else
             ns.SetTrailShown(ns.db.showTrail == false)
             ns.Print(ns.db.showTrail and L["TRAIL_ON"] or L["TRAIL_OFF"])
         end
+    elseif cmd == "heat" or cmd == "chaleur" then
+        if arg == "clear" or arg == "effacer" or arg == "efface" then
+            ns.ClearHeat()
+            ns.Print(L["HEAT_CLEARED"])
+        else
+            local on = ns.db.mapMode ~= "heat"
+            ns.SetMapMode(on and "heat" or "trail")
+            if on and ns.db.showTrail == false then
+                ns.SetTrailShown(true)
+            end
+            ns.Print(on and L["HEAT_ON"] or L["HEAT_OFF"])
+        end
+    elseif cmd == "zones" or cmd == "explorer" or cmd == "explorateur" then
+        ns.Print(string.format(L["ZONES_LINE"], ns.ZonesExplored()))
     elseif cmd == "help" or cmd == "aide" or cmd == "?" then
         ns.Print(L["HELP"])
     else
