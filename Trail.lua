@@ -30,6 +30,8 @@ local MAX_SEGMENT = 2000     -- points per stretch (one saved string)
 local DEFAULT_SIZE = 3000    -- yards, when the game gives no zone size
 
 local DRAW_MAX = 4000        -- lines drawn at most on one map
+local PANEL_MIN = 262        -- narrowest width of the map panel
+local PANEL_SIDES = 116      -- logo, mode button, arrows and margins
 local GOLD = { 0.91, 0.78, 0.478 }
 local SHADOW = { 0.039, 0.078, 0.133 }
 local GREEN = { 0.561, 0.89, 0.69 }
@@ -432,6 +434,15 @@ local function UpdatePanel(mapID, yards)
     if panel.mode then
         panel.mode.Refresh()
     end
+    -- Wide enough for the longest line, so nothing wraps.
+    local need = 0
+    for _, fs in ipairs({ panel.day, panel.info }) do
+        local width = fs.GetUnboundedStringWidth and fs:GetUnboundedStringWidth() or fs:GetStringWidth()
+        if type(width) == "number" and width > need then
+            need = width
+        end
+    end
+    panel:SetWidth(math.max(PANEL_MIN, math.ceil(need) + PANEL_SIDES))
     panel:Show()
 end
 
@@ -550,7 +561,7 @@ end
 
 local function CreatePanel(container)
     local p = CreateFrame("Frame", nil, container, "BackdropTemplate")
-    p:SetSize(262, 40)
+    p:SetSize(PANEL_MIN, 40)
     p:SetPoint("BOTTOMLEFT", container, "BOTTOMLEFT", 10, 10)
     p:SetFrameLevel((container:GetFrameLevel() or 1) + 20)
     p:SetBackdrop({ bgFile = WHITE, edgeFile = WHITE, edgeSize = 1 })
@@ -614,6 +625,7 @@ local function CreatePanel(container)
     p.day:SetPoint("TOPLEFT", logo, "TOPRIGHT", 7, 1)
     p.day:SetPoint("RIGHT", mode, "LEFT", -4, 0)
     p.day:SetJustifyH("LEFT")
+    p.day:SetWordWrap(false)
     p.day:SetTextColor(GOLD[1], GOLD[2], GOLD[3])
 
     p.info = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
@@ -621,6 +633,7 @@ local function CreatePanel(container)
     p.info:SetPoint("BOTTOMLEFT", logo, "BOTTOMRIGHT", 7, -1)
     p.info:SetPoint("RIGHT", mode, "LEFT", -4, 0)
     p.info:SetJustifyH("LEFT")
+    p.info:SetWordWrap(false)
 
     p.prev:SetScript("OnClick", function()
         dayOffset = math.min(ns.TRAIL_DAYS - 1, dayOffset + 1)
