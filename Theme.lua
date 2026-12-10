@@ -93,3 +93,82 @@ function ns.ThemeDecorate(frame)
     border:SetAllPoints()
     border:SetTexture(ns.THEME.frame)
 end
+
+----------------------------------------------------------------------
+-- The game loads an addon font file in the background the first time
+-- it is used: a text written before the file is ready can stay empty
+-- until /reload. Both fonts are loaded at once in a hidden text, and
+-- every themed text is written again a moment after the window opens.
+----------------------------------------------------------------------
+do
+    local themed = setmetatable({}, { __mode = "k" })
+    local applyFont = ns.ThemeFont
+    ns.ThemeFont = function(fs, template)
+        applyFont(fs, template)
+        if fs and fs.GetFont then
+            themed[fs] = true
+        end
+    end
+
+    -- Load the two font files now, off screen.
+    local holder = CreateFrame("Frame", nil, UIParent)
+    holder:SetSize(1, 1)
+    holder:SetPoint("BOTTOMRIGHT", UIParent, "TOPLEFT", -200, 200)
+    for _, path in ipairs({ ns.THEME.titleFont, ns.THEME.bodyFont }) do
+        if path then
+            local fs = holder:CreateFontString(nil, "ARTWORK")
+            local ok, done = pcall(fs.SetFont, fs, path, 12, "")
+            if ok and done ~= false then
+                fs:SetText("Aa Éé 0123")
+            end
+        end
+    end
+
+    local redrawing = false
+
+    -- Writes every themed text again, then lets the window lay itself out
+    -- with the real text heights.
+    local function Redraw()
+        redrawing = true
+        for fs in pairs(themed) do
+            local font, size, flags = fs:GetFont()
+            if font and size then
+                pcall(fs.SetFont, fs, font, size, flags or "")
+            end
+            local text = fs:GetText()
+            if text and text ~= "" then
+                fs:SetText("")
+                fs:SetText(text)
+            end
+        end
+        local layout = ns.UpdateWindow or ns.Refresh
+        if type(layout) == "function" then
+            pcall(layout)
+        end
+        redrawing = false
+    end
+    ns.ThemeRedraw = Redraw
+
+    -- The first few times the window refreshes, redraw it shortly after.
+    local passes = 0
+    local function Schedule()
+        if redrawing or passes >= 6 or not (C_Timer and C_Timer.After) then
+            return
+        end
+        passes = passes + 1
+        C_Timer.After(0.3, Redraw)
+        C_Timer.After(1.5, Redraw)
+    end
+
+    local watcher = CreateFrame("Frame")
+    watcher:RegisterEvent("PLAYER_LOGIN")
+    watcher:SetScript("OnEvent", function(self)
+        self:UnregisterAllEvents()
+        if type(ns.Refresh) == "function" and hooksecurefunc then
+            hooksecurefunc(ns, "Refresh", Schedule)
+        end
+        if C_Timer and C_Timer.After then
+            C_Timer.After(2, Redraw)
+        end
+    end)
+end

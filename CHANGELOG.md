@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.1
+
+- Fix: the first time you opened the window after logging in, some of its texts could stay empty until a /reload. The window's fonts now load as soon as you log in, and its texts are written again once the fonts are ready.
+
 ## 1.4.0
 
 - New: today's walk drawn on the minimap, as a brass line around you. It follows the zoom, indoors and outdoors, the rotating minimap and square minimaps, and joins the stretches walked on every map of the continent. New setting "Draw today's walk on the minimap" and new command /steps trail minimap.
