@@ -4,7 +4,7 @@
 ## Notes: Counts your character's steps, with a daily goal, a 14-day history, badges, a ranking, your steps in your tooltip, today's walk drawn on the world map and the minimap, a heat map of the places you walk the most and Explorer badges.
 ## Notes-frFR: Compte les pas de ton personnage, avec un objectif du jour, un historique de 14 jours, des badges, un classement, tes pas dans ton infobulle, ta marche du jour tracée sur la carte du monde et la minicarte, une carte de chaleur des endroits où tu marches le plus et des badges Explorateur.
 ## Author: Aipickk
-## Version: 1.4.1
+## Version: 1.4.2
 ## Category: Miscellaneous
 ## Category-frFR: Divers
 ## IconTexture: Interface\AddOns\StepByStep\Media\Logo

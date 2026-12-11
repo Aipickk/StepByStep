@@ -126,19 +126,17 @@ do
 
     local redrawing = false
 
-    -- Writes every themed text again, then lets the window lay itself out
-    -- with the real text heights.
+    -- Puts every themed text on the game's font for an instant, then back
+    -- on the addon's font: setting the same font again changes nothing,
+    -- but this switch makes the game draw the text (tested in game on
+    -- 11 December 2026). Then the window lays itself out again.
     local function Redraw()
         redrawing = true
         for fs in pairs(themed) do
             local font, size, flags = fs:GetFont()
             if font and size then
+                pcall(fs.SetFont, fs, STANDARD_TEXT_FONT, size, "")
                 pcall(fs.SetFont, fs, font, size, flags or "")
-            end
-            local text = fs:GetText()
-            if text and text ~= "" then
-                fs:SetText("")
-                fs:SetText(text)
             end
         end
         local layout = ns.UpdateWindow or ns.Refresh
@@ -149,15 +147,23 @@ do
     end
     ns.ThemeRedraw = Redraw
 
-    -- The first few times the window refreshes, redraw it shortly after.
-    local passes = 0
+    -- When the window refreshes, redraw it a little later (at most once
+    -- every 5 seconds, 20 times per session): the font file may still be
+    -- loading when the window first opens.
+    local passes, last = 0, -100
     local function Schedule()
-        if redrawing or passes >= 6 or not (C_Timer and C_Timer.After) then
+        if redrawing or passes >= 20 or not (C_Timer and C_Timer.After) then
             return
         end
+        local now = GetTime and GetTime() or 0
+        if now - last < 5 then
+            return
+        end
+        last = now
         passes = passes + 1
-        C_Timer.After(0.3, Redraw)
-        C_Timer.After(1.5, Redraw)
+        C_Timer.After(0.5, Redraw)
+        C_Timer.After(2, Redraw)
+        C_Timer.After(5, Redraw)
     end
 
     local watcher = CreateFrame("Frame")
